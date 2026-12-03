@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>내 태양광 프로젝트 관리</title>
+<title>솔라 매니저</title>
 <!-- v106: 모바일 홈 화면에 아이콘으로 추가할 수 있도록 PWA용 메타/아이콘/매니페스트를 연결합니다.
      (배포 시 manifest.json, icon-192.png, icon-512.png, icon-512-maskable.png, apple-touch-icon.png 를
       index.html과 같은 폴더에 함께 업로드해야 아이콘이 정상적으로 표시됩니다.) -->
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#128A57">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="태양광플랫폼">
+<meta name="apple-mobile-web-app-title" content="솔라 매니저">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -414,7 +414,8 @@
   .app-mark{ display:inline-flex; align-items:center; justify-content:center; font-size:22px; line-height:1; color:var(--amber); }
   .app-mark.big{ font-size:54px; margin-bottom:14px; }
   .app-mark.side{ font-size:20px; margin-right:8px; }
-  .side-title{ font-size:13px; font-weight:700; color:#fff; }
+  .side-title{ font-size:13px; font-weight:700; color:#fff; white-space:nowrap; }
+  .side-brand{ gap:6px !important; padding-left:14px !important; padding-right:10px !important; }
   .set-title{ font-size:14px; font-weight:700; margin-bottom:8px; }
   .set-desc{ font-size:12px; color:var(--slate); line-height:1.65; margin-bottom:10px; }
   .set-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0; }
@@ -433,16 +434,16 @@
 </head>
 <body>
 
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.3</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.5</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
 <!-- ============ 1. WELCOME ============ -->
 <div class="screen active" id="screen-welcome">
   <div class="welcome-card">
-    <div class="app-mark big">☀</div>
-    <div class="welcome-eyebrow">MY SOLAR PROJECTS</div>
-    <h1 class="welcome-title display">내 태양광<br>프로젝트 관리</h1>
+    <div class="app-mark big"><img src="icon-192.png" alt="" style="width:76px;height:76px;border-radius:18px;"></div>
+    <div class="welcome-eyebrow">SOLAR MANAGER</div>
+    <h1 class="welcome-title display">솔라 매니저</h1>
     <p class="welcome-sub" id="lock-sub">&nbsp;</p>
     <div class="welcome-form" id="lock-setup" style="display:none;">
       <label>이름 (담당자명으로 표시됩니다)</label>
@@ -522,7 +523,7 @@
     <div class="sidebar" data-active="bizdash"></div>
     <div class="main">
   <div class="grid-toolbar">
-    <div class="grid-toolbar-title">사업현황 대시보드 <span id="biz-ver" onclick="toggleUpdateCard()" title="업데이트 내용 보기" style="font-size:11px;font-weight:600;color:#fff;background:var(--navy-3);padding:2px 9px;border-radius:999px;cursor:pointer;vertical-align:middle;margin-left:6px;">v1.3</span></div>
+    <div class="grid-toolbar-title">사업현황 대시보드</div>
   </div>
   <div id="biz-update-card" style="display:none;margin:12px 26px 0;padding:12px 16px;background:#fff8e1;border:1px solid #f0d9a0;border-radius:10px;font-size:12.5px;line-height:1.7;color:#4a3b00;"></div>
   <div class="screen-subheader" style="display:flex;gap:8px;padding:14px 26px 0;">
@@ -707,7 +708,7 @@
 <!-- ============ 4. CLOSING ============ -->
 <div class="screen" id="screen-closing">
   <div>
-    <div class="closing-mark-img"><span class="app-mark">☀</span></div>
+    <div class="closing-mark-img"><span class="app-mark"><img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:10px;"></span></div>
     <h2 class="closing-title display">수고하셨습니다.</h2>
     <p class="closing-sub">입력하신 내용은 이 기기에 저장되었습니다.</p>
     <button class="btn-ghost" onclick="go('welcome')">종료</button>
@@ -1312,7 +1313,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.3'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.5'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -1380,7 +1381,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   function renderSidebars(){
     document.querySelectorAll('.sidebar[data-active]').forEach(sb=>{
       const active = sb.dataset.active;
-      let html = `<div class="side-brand"><span class="app-mark side">☀</span><span class="side-title">내 태양광 프로젝트</span></div>`;
+      let html = `<div class="side-brand"><span class="app-mark side"><img src="icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px;"></span><span class="side-title">솔라 매니저</span><span class="side-ver" onclick="event.stopPropagation();go('bizdash');toggleUpdateCard(true)" title="업데이트 내용 보기" style="margin-left:2px;font-size:10px;font-weight:600;color:#fff;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;">${CURRENT_VERSION}</span></div>`;
       SIDEBAR_ITEMS.forEach(group=>{
         const visibleItems = group.items.filter(it => !it.auditOnly || canViewAuditLog());
         if(!visibleItems.length) return;
@@ -1462,7 +1463,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   document.querySelectorAll('.main').forEach(main => {
     const footer = document.createElement('div');
     footer.style.cssText = 'padding:12px 26px;font-size:10px;color:var(--slate);text-align:center;border-top:1px solid var(--grid-line);margin-top:24px;';
-    footer.textContent = '내 태양광 프로젝트 관리 · 데이터는 이 기기에만 저장됩니다';
+    footer.textContent = '솔라 매니저 · 데이터는 이 기기에만 저장됩니다';
     main.appendChild(footer);
   });
 
@@ -5266,7 +5267,7 @@ async function registerBio(){
   try {
     const cred = await navigator.credentials.create({ publicKey:{
       challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp:{ name:'내 태양광 프로젝트' },
+      rp:{ name:'솔라 매니저' },
       user:{ id: crypto.getRandomValues(new Uint8Array(16)), name:'me', displayName: auth.name },
       pubKeyCredParams:[{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }],
       authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged' },
@@ -5580,7 +5581,9 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
-  { v:'v1.3', date:'2026-12-03', items:['버전 표시를 사업현황 대시보드 제목 옆으로 이동 (누르면 업데이트 내용 열기/닫기)', '업데이트 내용을 첫 화면(대시보드)에 표시 — 새 버전 확인 버튼 포함, 설정·백업의 버전 항목은 삭제'] },
+  { v:'v1.5', date:'2026-12-03', items:['앱 이름을 "솔라 매니저"로 변경, 앱 아이콘을 태양광 패널 모양으로 변경 (이미 설치한 앱은 삭제 후 다시 설치해야 홈 화면의 이름·아이콘이 바뀝니다)'] },
+  { v:'v1.4', date:'2026-12-03', items:['버전 표시를 전체 메뉴 맨 위 "솔라 매니저" 옆으로 이동 (누르면 대시보드의 업데이트 내용이 열립니다)'] },
+  { v:'v1.3', date:'2026-12-03', items:['버전 표시와 업데이트 내용을 대시보드 첫 화면에 표시 (새 버전 확인 버튼 포함)', '설정·백업의 버전 항목 삭제'] },
   { v:'v1.2', date:'2026-12-03', items:['첫 화면을 사업현황 대시보드로 변경 (폰·PC 공통)', '버전 표시와 업데이트 내용 확인 기능 추가'] },
   { v:'v1.1', date:'2026-12-03', items:['SPC · EPC 관리 메뉴 추가 (회사명·대표자명·폰번호·소재지·영업비 억원/MW)'] },
   { v:'v1', date:'2026-12-03', items:['개인용 앱 최초 버전: 암호·지문 잠금, 백업 파일 내보내기/불러오기, 프로젝트·고객·프리랜서·공수·취소보류 관리'] },
@@ -5608,7 +5611,6 @@ function toggleUpdateCard(forceOpen){
   if(!open){ try { localStorage.setItem('sp_update_dismissed', CURRENT_VERSION); } catch(e){} }
 }
 function initUpdateCard(){
-  const v = document.getElementById('biz-ver'); if(v) v.textContent = CURRENT_VERSION;
   let d = null; try { d = localStorage.getItem('sp_update_dismissed'); } catch(e){}
   if(d !== CURRENT_VERSION) toggleUpdateCard(true);
 }

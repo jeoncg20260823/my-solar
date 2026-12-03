@@ -1,6 +1,6 @@
 {
-  "name": "내 태양광 프로젝트 관리",
-  "short_name": "내 태양광",
+  "name": "솔라 매니저",
+  "short_name": "솔라 매니저",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
