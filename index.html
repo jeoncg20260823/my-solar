@@ -790,6 +790,36 @@
 </div>
 
 
+<!-- ============ SPC·EPC 관리 ============ -->
+<div class="screen grid-screen" id="screen-spcepc">
+  <div class="screen-flex-row" style="display:flex;width:100%;">
+    <div class="sidebar" data-active="spcepc"></div>
+    <div class="main">
+  <div class="grid-toolbar">
+    <div class="grid-toolbar-title">SPC · EPC 관리</div>
+    <div class="toolbar-actions">
+      <button class="btn-add" onclick="openSpcEpcForm()">+ 추가</button>
+      <button class="btn-cancel" id="spc-trash-btn" onclick="spcToggleTrash()">🗑 휴지통</button>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 26px 14px;">
+    <div class="filter-tabs" id="spc-kind-tabs" style="gap:8px;padding:0;"></div>
+    <input id="spc-search" type="search" placeholder="회사명·대표자·소재지 검색" oninput="renderSpcEpc()" style="flex:1;min-width:150px;max-width:280px;padding:8px 12px;border:1px solid #D5DDD8;border-radius:7px;font-size:13px;font-family:inherit;">
+    <button class="btn-mini" style="background:var(--navy-3);font-size:11px;padding:6px 12px;" onclick="openAuditLogFor('spc_epc')">📋 변경이력</button>
+  </div>
+  <div class="grid-content">
+    <div class="grid-wrap">
+      <table class="editgrid" id="grid-spcepc">
+        <tr><th>구분</th><th>회사명</th><th>대표자명</th><th>폰번호</th><th>소재지</th><th>영업비(억원/MW)</th><th>관리</th></tr>
+      </table>
+      <div id="spc-empty" style="display:none;padding:28px 8px;color:var(--slate);font-size:12.5px;text-align:center;line-height:1.7;"></div>
+      <div id="spc-summary" style="padding:10px 14px;font-size:12px;color:var(--slate);"></div>
+    </div>
+  </div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 7. 영업프리랜서관리 ============ -->
 <div class="screen grid-screen" id="screen-freelancers">
   <div class="screen-flex-row" style="display:flex;width:100%;">
@@ -1107,19 +1137,19 @@
 const LocalDB = (function(){
   const DB_NAME = 'solar-personal-db', DB_VER = 1;
   const TABLES = {
-    app_settings:{pk:'key'}, audit_log:{}, customers:{}, documents:{}, forms:{}, freelancers:{}, hold_cancel_requests:{},
+    app_settings:{pk:'key'}, audit_log:{}, customers:{}, documents:{}, forms:{}, freelancers:{}, hold_cancel_requests:{}, spc_epc:{},
     login_history:{}, pre_process_standard:{pk:'id',auto:true}, pre_project_info:{unique:['pre_project_no']},
     pre_project_steps:{}, prog_process_standard:{pk:'id',auto:true}, prog_project_info:{unique:['prog_project_no']},
     prog_project_steps:{}, registered_devices:{}, row_attachments:{}, users:{unique:['email']}
   };
   const DEFAULTS = {
-    customers:{is_deleted:false}, forms:{is_deleted:false}, freelancers:{status:'활동중',is_deleted:false},
+    customers:{is_deleted:false}, forms:{is_deleted:false}, freelancers:{status:'활동중',is_deleted:false}, spc_epc:{kind:'EPC',is_deleted:false},
     hold_cancel_requests:{confirm_status:'대기',is_deleted:false}, pre_project_info:{is_deleted:false},
     prog_project_info:{is_deleted:false}, pre_project_steps:{on_hold:false,stage:'예정'}, prog_project_steps:{on_hold:false,stage:'예정'},
     registered_devices:{status:'대기'}, users:{employment_status:'재직',account_locked:false}
   };
   const NOW_DEFAULT = { app_settings:['updated_at'], audit_log:['changed_at'], customers:['updated_at'], documents:['updated_at'], forms:['updated_at'],
-    freelancers:['updated_at'], hold_cancel_requests:['updated_at'], login_history:['logged_in_at'], pre_project_info:['updated_at'], pre_project_steps:['updated_at'],
+    freelancers:['updated_at'], spc_epc:['updated_at'], hold_cancel_requests:['updated_at'], login_history:['logged_in_at'], pre_project_info:['updated_at'], pre_project_steps:['updated_at'],
     prog_project_info:['updated_at'], prog_project_steps:['updated_at'], registered_devices:['registered_at'], row_attachments:['uploaded_at'], users:['updated_at'] };
   const CASCADE = { pre_project_info:[['pre_project_steps','pre_project_no','pre_project_no']], prog_project_info:[['prog_project_steps','prog_project_no','prog_project_no']] };
   const mem = {}; let db = null; const blobUrls = {};
@@ -1336,6 +1366,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     { group:'기준 정보', items:[
       { key:'customers', label:'고객 관리' },
       { key:'freelancers', label:'영업프리랜서 관리' },
+      { key:'spcepc', label:'SPC · EPC 관리' },
       { key:'manhours', label:'공수 관리' },
     ]},
     { group:'이력 · 설정', items:[
@@ -1369,7 +1400,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   }
 </script>
 <script>
-  const map = { welcome:'screen-welcome', dashboard:'screen-dashboard', mobile:'screen-mobile', closing:'screen-closing', users:'screen-users', customers:'screen-customers', freelancers:'screen-freelancers', holds:'screen-holds', forms:'screen-forms', progress:'screen-progress', docs:'screen-docs', formsview:'screen-formsview', bizdash:'screen-bizdash', manhours:'screen-manhours', auditlog:'screen-auditlog', settings:'screen-settings' };
+  const map = { welcome:'screen-welcome', dashboard:'screen-dashboard', mobile:'screen-mobile', closing:'screen-closing', users:'screen-users', customers:'screen-customers', freelancers:'screen-freelancers', spcepc:'screen-spcepc', holds:'screen-holds', forms:'screen-forms', progress:'screen-progress', docs:'screen-docs', formsview:'screen-formsview', bizdash:'screen-bizdash', manhours:'screen-manhours', auditlog:'screen-auditlog', settings:'screen-settings' };
   const SCREEN_GRID_KEY = { users:'users', customers:'customers', freelancers:'freelancers', holds:'holds', progress:'progress', dashboard:'pre-list' };
   function discardUnsavedChanges(target){
     const key = SCREEN_GRID_KEY[target];
@@ -1408,6 +1439,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     if(target === 'customers') syncCustomerStatusCells();
     if(target === 'customers') loadCustomersFromSupabase();
     if(target === 'freelancers') loadFreelancersFromSupabase();
+    if(target === 'spcepc') renderSpcEpc();
     if(target === 'mobile'){
       syncFieldMobileUser();
       Promise.all([loadPreProjectsFromSupabase(), loadProgProjectsFromSupabase()]).then(()=>renderMobileProjectList());
@@ -2566,7 +2598,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   }
 
   // ---- 변경이력(감사로그): Supabase 실데이터 로드/표시 (시스템관리자 전용) ----
-  const AUDITLOG_TABLE_LABELS = { customers:'고객', freelancers:'프리랜서', pre_project_info:'사전프로젝트', prog_project_info:'진행프로젝트', pre_project_steps:'사전프로젝트 공정', prog_project_steps:'진행프로젝트 공정', hold_cancel_requests:'취소보류', forms:'양식', users:'사용자' };
+  const AUDITLOG_TABLE_LABELS = { customers:'고객', freelancers:'프리랜서', pre_project_info:'사전프로젝트', prog_project_info:'진행프로젝트', pre_project_steps:'사전프로젝트 공정', prog_project_steps:'진행프로젝트 공정', hold_cancel_requests:'취소보류', spc_epc:'SPC·EPC', forms:'양식', users:'사용자' };
   const AUDITLOG_ACTION_LABELS = { insert:'등록', update:'수정', delete:'삭제(휴지통)', restore:'복구', permanent_delete:'완전삭제', reschedule:'일정재수립' };
   let AUDITLOG_ROWS = [];
   const AUDITLOG_ROW_CAP = 1000; // 전체기간 조회 시에도 화면이 느려지지 않도록 두는 안전장치(최대 표시 건수)
@@ -5331,7 +5363,7 @@ document.addEventListener('visibilitychange', ()=>{
 // ---- 백업 ----
 function fmtDT(iso){ try { const d = new Date(iso); return d.toLocaleString('ko-KR', { dateStyle:'medium', timeStyle:'short' }); } catch(e){ return iso; } }
 function daysSinceBackup(){ const v = lsGet(LAST_BACKUP_KEY); if(!v) return null; return Math.floor((Date.now() - new Date(v).getTime())/86400000); }
-function hasAnyData(){ return ['pre_project_info','prog_project_info','customers','freelancers','hold_cancel_requests'].some(t=>LocalDB.count(t) > 0); }
+function hasAnyData(){ return ['pre_project_info','prog_project_info','customers','freelancers','spc_epc','hold_cancel_requests'].some(t=>LocalDB.count(t) > 0); }
 function checkBackupReminder(){
   let b = document.getElementById('backup-banner');
   if(!b){ b = document.createElement('div'); b.id = 'backup-banner'; document.body.appendChild(b); }
@@ -5381,7 +5413,7 @@ function renderSettings(){
   st.className = 'set-status' + ((hasAnyData() && (d === null || d >= 7)) ? ' warn' : '');
   st.textContent = last ? `마지막 백업: ${fmtDT(last)} (${d}일 전)` : '아직 백업한 적이 없습니다.';
   const c = (t)=>LocalDB.count(t);
-  document.getElementById('set-counts').textContent = `저장된 데이터 — 사전 프로젝트 ${c('pre_project_info')}건 · 진행 프로젝트 ${c('prog_project_info')}건 · 고객 ${c('customers')}건 · 영업프리랜서 ${c('freelancers')}건 · 취소보류 ${c('hold_cancel_requests')}건 · 첨부파일 ${c('row_attachments')}개`;
+  document.getElementById('set-counts').textContent = `저장된 데이터 — 사전 프로젝트 ${c('pre_project_info')}건 · 진행 프로젝트 ${c('prog_project_info')}건 · 고객 ${c('customers')}건 · 영업프리랜서 ${c('freelancers')}건 · SPC·EPC ${c('spc_epc')}건 · 취소보류 ${c('hold_cancel_requests')}건 · 첨부파일 ${c('row_attachments')}개`;
   const bio = hasBio();
   document.getElementById('set-bio-state').textContent = !window.PublicKeyCredential ? '이 브라우저는 지원하지 않음' : (bio ? '사용 중' : '사용 안 함');
   document.getElementById('set-bio-btn').textContent = bio ? '끄기' : '설정';
@@ -5443,6 +5475,105 @@ function nextProjectId(kind){
 }
 initLock();
 
+</script>
+
+<script>
+// ===== SPC · EPC 관리 =====
+(function(){
+  let kindFilter = '전체', trashMode = false, editingId = null;
+  const KINDS = ['SPC','EPC'];
+  const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LABELS = {kind:'구분', company_name:'회사명', ceo_name:'대표자명', phone:'폰번호', address:'소재지', sales_cost:'영업비(억원/MW)'};
+  const fmtCost = v => (v==null||v==='') ? '-' : String(Number(v));
+  function rows(){
+    const q = (document.getElementById('spc-search').value||'').trim().toLowerCase();
+    return LocalDB.rows('spc_epc').filter(r=>!!r.is_deleted===trashMode)
+      .filter(r=>kindFilter==='전체'||r.kind===kindFilter)
+      .filter(r=>!q || [r.company_name,r.ceo_name,r.address,r.phone].some(x=>String(x||'').toLowerCase().includes(q)))
+      .sort((a,b)=>String(a.company_name||'').localeCompare(String(b.company_name||''),'ko'));
+  }
+  window.renderSpcEpc = function(){
+    const all = LocalDB.rows('spc_epc').filter(r=>!!r.is_deleted===trashMode);
+    const cnt = k => all.filter(r=>k==='전체'||r.kind===k).length;
+    document.getElementById('spc-kind-tabs').innerHTML = ['전체',...KINDS].map(k=>
+      `<button class="filter-tab${k===kindFilter?' active':''}" onclick="spcSetKind('${k}')">${k} ${cnt(k)}</button>`).join('');
+    document.getElementById('spc-trash-btn').textContent = trashMode ? '← 목록으로' : '🗑 휴지통';
+    const list = rows();
+    let html = '<tr><th>구분</th><th>회사명</th><th>대표자명</th><th>폰번호</th><th>소재지</th><th>영업비(억원/MW)</th><th>관리</th></tr>';
+    list.forEach(r=>{
+      const tel = String(r.phone||'').replace(/[^0-9+]/g,'');
+      const act = trashMode
+        ? `<button class="btn-mini" onclick="spcRestore('${r.id}')">복구</button> <button class="btn-mini" style="background:#c0392b;" onclick="spcPermDelete('${r.id}')">완전삭제</button>`
+        : `<button class="btn-mini" onclick="openSpcEpcForm('${r.id}')">수정</button> <button class="btn-mini" style="background:#c0392b;" onclick="spcDelete('${r.id}')">삭제</button>`;
+      html += `<tr><td class="readonly-cell" style="padding:9px 14px;">${esc(r.kind)}</td>
+        <td class="readonly-cell" style="padding:9px 14px;font-weight:600;${trashMode?'':'cursor:pointer;'}" ${trashMode?'':`onclick="openSpcEpcForm('${r.id}')"`}>${esc(r.company_name)}</td>
+        <td class="readonly-cell" style="padding:9px 14px;">${esc(r.ceo_name)}</td>
+        <td class="readonly-cell" style="padding:9px 14px;">${tel?`<a href="tel:${esc(tel)}" style="color:inherit;">${esc(r.phone)}</a>`:esc(r.phone)}</td>
+        <td class="readonly-cell" style="padding:9px 14px;">${esc(r.address)}</td>
+        <td class="readonly-cell" style="padding:9px 14px;text-align:right;">${fmtCost(r.sales_cost)}</td>
+        <td class="readonly-cell" style="padding:9px 14px;white-space:nowrap;">${act}</td></tr>`;
+    });
+    document.getElementById('grid-spcepc').innerHTML = html;
+    const em = document.getElementById('spc-empty');
+    em.style.display = list.length ? 'none' : 'block';
+    em.innerHTML = trashMode ? '휴지통이 비어 있습니다.' : (all.length ? '조건에 맞는 항목이 없습니다.' : '등록된 SPC·EPC가 없습니다.<br>오른쪽 위 "+ 추가"로 등록하세요. (예: 내 회사도 SPC 또는 EPC 중 하나로 등록)');
+    const costs = list.map(r=>Number(r.sales_cost)).filter(n=>isFinite(n));
+    document.getElementById('spc-summary').textContent = list.length ? `${list.length}건` + (costs.length ? ` · 영업비 평균 ${(costs.reduce((a,b)=>a+b,0)/costs.length).toFixed(2)} 억원/MW` : '') : '';
+  };
+  window.spcSetKind = k=>{ kindFilter = k; renderSpcEpc(); };
+  window.spcToggleTrash = ()=>{ trashMode = !trashMode; renderSpcEpc(); };
+  window.openSpcEpcForm = function(id){
+    editingId = id || null;
+    const r = id ? LocalDB.rows('spc_epc').find(x=>x.id===id) : {kind:'EPC'};
+    if(id && !r) return;
+    const inp = 'width:100%;padding:10px 12px;border:1px solid #D5DDD8;border-radius:7px;font-size:14px;font-family:inherit;box-sizing:border-box;';
+    const lab = 'display:block;font-size:12px;color:var(--slate);margin:12px 0 4px;';
+    document.getElementById('modal-content').innerHTML = `
+      <div class="modal-title">${id?'SPC · EPC 수정':'SPC · EPC 추가'}</div>
+      <label style="${lab}">구분 *</label>
+      <select id="spc-f-kind" style="${inp}">${KINDS.map(k=>`<option${r.kind===k?' selected':''}>${k}</option>`).join('')}</select>
+      <label style="${lab}">회사명 *</label><input id="spc-f-company" style="${inp}" value="${esc(r.company_name)}">
+      <label style="${lab}">대표자명</label><input id="spc-f-ceo" style="${inp}" value="${esc(r.ceo_name)}">
+      <label style="${lab}">폰번호</label><input id="spc-f-phone" type="tel" inputmode="tel" style="${inp}" value="${esc(r.phone)}" placeholder="010-0000-0000">
+      <label style="${lab}">소재지</label><input id="spc-f-addr" style="${inp}" value="${esc(r.address)}">
+      <label style="${lab}">영업비 (억원/MW)</label><input id="spc-f-cost" type="number" inputmode="decimal" step="0.01" min="0" style="${inp}" value="${esc(r.sales_cost)}" placeholder="예: 1.25">
+      <div id="spc-f-err" style="color:#c0392b;font-size:12px;min-height:16px;margin-top:8px;"></div>
+      <div class="modal-actions" style="margin-top:8px;">
+        <button class="btn-cancel" onclick="closeModal()">취소</button>
+        <button class="btn-save" style="opacity:1;cursor:pointer;" onclick="spcSave()">저장</button>
+      </div>`;
+    document.getElementById('modal-overlay').classList.add('open');
+  };
+  window.spcSave = async function(){
+    const v = i => document.getElementById(i).value.trim();
+    const err = m => { document.getElementById('spc-f-err').textContent = m; };
+    const rec = { kind:v('spc-f-kind'), company_name:v('spc-f-company'), ceo_name:v('spc-f-ceo'), phone:v('spc-f-phone'), address:v('spc-f-addr') };
+    const costStr = v('spc-f-cost');
+    if(!rec.company_name) return err('회사명을 입력하세요.');
+    if(costStr!==''){ const n = Number(costStr); if(!isFinite(n)||n<0) return err('영업비는 0 이상의 숫자로 입력하세요.'); rec.sales_cost = n; } else rec.sales_cost = null;
+    const dup = LocalDB.rows('spc_epc').find(x=>!x.is_deleted && x.id!==editingId && x.company_name===rec.company_name);
+    if(dup && !confirm(`같은 이름("${rec.company_name}")이 이미 등록되어 있습니다. 그래도 저장할까요?`)) return;
+    rec.updated_at = new Date().toISOString();
+    if(editingId){
+      const old = LocalDB.rows('spc_epc').find(x=>x.id===editingId);
+      const { error } = await sb.from('spc_epc').update(rec).eq('id', editingId);
+      if(error) return err('저장 실패: '+error.message);
+      const ch = diffFields(old, rec, LABELS); if(ch.length) logAudit('spc_epc', rec.company_name, 'update', ch);
+    } else {
+      const { error } = await sb.from('spc_epc').insert(rec);
+      if(error) return err('저장 실패: '+error.message);
+      logAudit('spc_epc', rec.company_name, 'insert', diffFields({}, rec, LABELS));
+    }
+    closeModal(); renderSpcEpc();
+  };
+  const byId = id => LocalDB.rows('spc_epc').find(x=>x.id===id);
+  window.spcDelete = async id=>{ const r=byId(id); if(!r||!confirm(`"${r.company_name}"을(를) 휴지통으로 이동할까요?`)) return;
+    await sb.from('spc_epc').update({is_deleted:true}).eq('id',id); logAudit('spc_epc', r.company_name, 'delete'); renderSpcEpc(); };
+  window.spcRestore = async id=>{ const r=byId(id); if(!r) return;
+    await sb.from('spc_epc').update({is_deleted:false}).eq('id',id); logAudit('spc_epc', r.company_name, 'restore'); renderSpcEpc(); };
+  window.spcPermDelete = async id=>{ const r=byId(id); if(!r||!confirm(`"${r.company_name}"을(를) 완전히 삭제할까요? 되돌릴 수 없습니다.`)) return;
+    await sb.from('spc_epc').delete().eq('id',id); logAudit('spc_epc', r.company_name, 'permanent_delete'); renderSpcEpc(); };
+})();
 </script>
 </body>
 </html>

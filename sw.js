@@ -1,5 +1,5 @@
 // 오프라인 실행용 서비스워커 (앱 파일만 캐시, 데이터는 건드리지 않음)
-const CACHE = 'solar-personal-v1';
+const CACHE = 'solar-personal-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
