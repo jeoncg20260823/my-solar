@@ -5319,7 +5319,7 @@ async function enterApp(){
   try { await loadUsersFromSupabase(); } catch(e){ console.warn(e); }
   APP_UNLOCKED = true; _lastActive = Date.now();
   renderSidebars();
-  go(isPhoneView() ? 'mobile' : 'bizdash');
+  go('bizdash');
   try { refreshWritePermissionUI(); } catch(e){}
   checkBackupReminder();
 }
