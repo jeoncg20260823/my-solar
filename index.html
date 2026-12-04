@@ -441,7 +441,7 @@
 <body>
 
 <button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.7</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.9</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -1321,7 +1321,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.7'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.9'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -1631,10 +1631,11 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   }
   function getFreelancerNames(){
     const names = [];
+    try { LocalDB.rows('freelancers').filter(r=>!r.is_deleted && r.name).forEach(r=>{ if(!names.includes(r.name)) names.push(r.name); }); } catch(e){}
     document.querySelectorAll('#grid-freelancers tr').forEach(tr=>{
       if(tr.querySelector('th')) return;
       const nameCell = tr.querySelector('.link-cell');
-      if(nameCell && nameCell.textContent.trim()) names.push(nameCell.textContent.trim());
+      if(nameCell && nameCell.textContent.trim() && !names.includes(nameCell.textContent.trim())) names.push(nameCell.textContent.trim());
     });
     return names;
   }
@@ -1643,7 +1644,8 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     document.querySelectorAll('.freelancer-select').forEach(sel=>{
       const current = sel.value || sel.dataset.value || '';
       const blank = '<option value="">-</option>';
-      sel.innerHTML = blank + names.map(r=>`<option${r===current?' selected':''}>${r}</option>`).join('');
+      const opts = current && !names.includes(current) ? [...names, current] : names; // 삭제·변경된 이름도 표시는 유지
+      sel.innerHTML = blank + opts.map(r=>`<option${r===current?' selected':''}>${r}</option>`).join('');
     });
   }
   populateSalesRepSelects();
@@ -1661,8 +1663,8 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     { label: '활동상태', getFn: tr => { const s = tr.children[4].querySelector('select'); return s ? s.value : ''; } },
   ]);
   setupInlineFilters('grid-holds', 'holds-filters', [
-    { label: '영업프리랜서', getFn: tr => tr.children[3] ? tr.children[3].textContent.trim() : '' },
-    { label: '영업담당', getFn: tr => tr.children[4] ? tr.children[4].textContent.trim() : '' },
+    { label: '영업프리랜서', getFn: tr => { const x = tr.children[3] && tr.children[3].querySelector('select'); return x ? x.value : ''; } },
+    { label: '영업담당', getFn: tr => { const x = tr.children[4] && tr.children[4].querySelector('select'); return x ? x.value : ''; } },
   ]);
   setupInlineFilters('grid-customers', 'customers-filters', [
     { label: '영업프리랜서', getFn: tr => { const s = tr.children[6].querySelector('select'); return s ? s.value : ''; } },
@@ -2341,8 +2343,8 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
           ${preCell}
           ${progCell}
           <td class="readonly-cell" style="background:var(--paper);" title="REF">${h.company_name||''}</td>
-          <td contenteditable="true">${h.freelancer_name||''}</td>
-          <td contenteditable="true">${h.sales_rep||''}</td>
+          <td><select class="cell-select freelancer-select" data-value="${h.freelancer_name||''}"></select></td>
+          <td><select class="cell-select sales-rep-select" data-value="${h.sales_rep||''}"></select></td>
           <td contenteditable="true">${h.occurred_date||''}</td>
           <td contenteditable="true">${h.reason||''}</td>
           <td>${attachBtnHtml('hold', h.id, count)}</td>
@@ -2364,6 +2366,8 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
       const attachCounts = await fetchAttachmentCounts('hold');
       const table = document.getElementById('grid-holds');
       replaceGridRows(table, (data||[]).map(h => renderHoldRowHtml(h, attachCounts, showTrash)).join(''));
+      populateFreelancerSelects();
+      populateSalesRepSelects();
       document.querySelectorAll('#grid-holds tr').forEach(tr=>{
         if(tr.querySelector('th')) return;
         applyHoldRowLockState(tr);
@@ -2389,8 +2393,8 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
         pre_project_no: preCell,
         prog_project_no: progCell,
         company_name: cells[2].textContent.trim(),
-        freelancer_name: cells[3].textContent.trim(),
-        sales_rep: cells[4].textContent.trim(),
+        freelancer_name: (cells[3].querySelector('select')||{}).value || '',
+        sales_rep: (cells[4].querySelector('select')||{}).value || '',
         occurred_date: cells[5].textContent.trim() || null,
         reason: cells[6].textContent.trim(),
         confirm_status: confirmSel ? confirmSel.value : '대기',
@@ -2792,6 +2796,9 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     const enable = () => { btn.disabled = false; if(cancelBtn) cancelBtn.disabled = false; };
     grid.addEventListener('input', enable);
     grid.addEventListener('change', enable);
+    // 폰 키보드(한글 조합·자동완성)에서 input 이벤트가 빠지는 경우 대비: 셀을 벗어날 때 내용이 바뀌었으면 활성화
+    grid.addEventListener('focusin', e=>{ const t=e.target; if(t && t.isContentEditable) t._orig = t.textContent; });
+    ['focusout','keyup','compositionend','paste','cut'].forEach(ev=>grid.addEventListener(ev, e=>{ const t=e.target; if(t && t.isContentEditable && t._orig !== undefined && t._orig !== t.textContent) enable(); }));
   }
   armSaveButton('grid-users','save-users','cancel-users');
   armSaveButton('grid-customers','save-customers','cancel-customers');
@@ -4920,9 +4927,13 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   function applyHoldRowLockState(row){
     const sel = row.children[8] ? row.children[8].querySelector('select') : null;
     const locked = sel && sel.value === '확정완료';
-    [3,4,5,6].forEach(i=>{
+    [5,6].forEach(i=>{
       const cell = row.children[i];
       if(cell) cell.contentEditable = locked ? 'false' : 'true';
+    });
+    [3,4].forEach(i=>{
+      const sl = row.children[i] && row.children[i].querySelector('select');
+      if(sl) sl.disabled = !!locked;
     });
     const attachBtn = row.children[7] ? row.children[7].querySelector('button') : null;
     if(attachBtn) attachBtn.disabled = locked;
@@ -5589,6 +5600,8 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.9', date:'2026-12-04', items:['취소보류 화면의 영업프리랜서·영업담당을 목록에서 선택하도록 변경', '표 수정 시 저장 버튼이 활성화되도록 보강 (폰 키보드 입력 포함)'] },
+  { v:'v1.8', date:'2026-12-04', items:['취소·보류 등록 시 영업프리랜서·영업담당이 고객 정보에서 자동으로 채워지도록 수정'] },
   { v:'v1.7', date:'2026-12-04', items:['취소보류 프로젝트 관리 화면에 "+ 취소·보류 등록" 버튼 추가 (프로젝트 선택·사유 입력 → 등록 후 확정완료로 확정)'] },
   { v:'v1.6', date:'2026-12-04', items:['가로보기·PC에서 왼쪽 메뉴를 접었다 펼 수 있는 버튼 추가 (메뉴 오른쪽 위 « 버튼, 접은 상태는 기억됨)'] },
   { v:'v1.5', date:'2026-12-03', items:['앱 이름을 "솔라 매니저"로 변경, 앱 아이콘을 태양광 패널 모양으로 변경 (이미 설치한 앱은 삭제 후 다시 설치해야 홈 화면의 이름·아이콘이 바뀝니다)'] },
@@ -5689,10 +5702,11 @@ async function saveHoldRequest(){
   const reason = document.getElementById('hold-f-reason').value.trim();
   if(!reason){ document.getElementById('hold-f-err').textContent = '사유를 입력하세요.'; return; }
   const r = c.r;
+  const cust = LocalDB.rows('customers').find(x=>x.company_name===r.company_name && !x.is_deleted) || {};
   const record = {
     pre_project_no: c.kind==='pre' ? c.no : (r.pre_project_no || null),
     prog_project_no: c.kind==='prog' ? c.no : null,
-    company_name: r.company_name || '', freelancer_name: r.freelancer_name || '', sales_rep: r.sales_rep || '',
+    company_name: r.company_name || '', freelancer_name: cust.freelancer_name || r.freelancer_name || '', sales_rep: cust.sales_rep || r.sales_rep || '',
     occurred_date: document.getElementById('hold-f-date').value || null, reason,
     confirm_status: '대기', confirmed_at: null, updated_at: new Date().toISOString(),
   };
