@@ -411,6 +411,12 @@
   }
 
   /* ---- 개인용 ---- */
+  /* 가로보기/PC: 왼쪽 메뉴 접기·펼치기 */
+  #side-toggle{ display:none; position:fixed; top:10px; left:204px; width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,0,0,0.15); background:#fff; color:#128A57; font-size:15px; line-height:1; cursor:pointer; z-index:60; box-shadow:0 1px 5px rgba(0,0,0,0.2); padding:0; transition:left .2s; }
+  body.side-collapsed #side-toggle{ left:8px; }
+  body.side-collapsed .sidebar{ display:none !important; }
+  body.side-collapsed .grid-toolbar, body.side-collapsed .screen-header{ padding-left:52px; }
+  @media (max-width:600px){ #side-toggle{ display:none !important; } body.side-collapsed .sidebar{ display:flex !important; } body.side-collapsed .grid-toolbar{ padding-left:inherit; } }
   .app-mark{ display:inline-flex; align-items:center; justify-content:center; font-size:22px; line-height:1; color:var(--amber); }
   .app-mark.big{ font-size:54px; margin-bottom:14px; }
   .app-mark.side{ font-size:20px; margin-right:8px; }
@@ -434,7 +440,8 @@
 </head>
 <body>
 
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.5</div>
+<button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.6</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -1313,7 +1320,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.5'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.6'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -5581,6 +5588,7 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.6', date:'2026-12-04', items:['가로보기·PC에서 왼쪽 메뉴를 접었다 펼 수 있는 버튼 추가 (메뉴 오른쪽 위 « 버튼, 접은 상태는 기억됨)'] },
   { v:'v1.5', date:'2026-12-03', items:['앱 이름을 "솔라 매니저"로 변경, 앱 아이콘을 태양광 패널 모양으로 변경 (이미 설치한 앱은 삭제 후 다시 설치해야 홈 화면의 이름·아이콘이 바뀝니다)'] },
   { v:'v1.4', date:'2026-12-03', items:['버전 표시를 전체 메뉴 맨 위 "솔라 매니저" 옆으로 이동 (누르면 대시보드의 업데이트 내용이 열립니다)'] },
   { v:'v1.3', date:'2026-12-03', items:['버전 표시와 업데이트 내용을 대시보드 첫 화면에 표시 (새 버전 확인 버튼 포함)', '설정·백업의 버전 항목 삭제'] },
@@ -5628,6 +5636,29 @@ async function checkForUpdate(){
   } catch(e){ msg.textContent = '확인하지 못했습니다 (인터넷 연결 필요): ' + e.message; }
 }
 document.addEventListener('DOMContentLoaded', initUpdateCard);
+</script>
+
+<script>
+// ===== 왼쪽 메뉴 접기/펼치기 (가로보기·PC) =====
+function updateSideToggle(){
+  const b = document.getElementById('side-toggle'); if(!b) return;
+  const scr = document.querySelector('.screen.active');
+  const has = !!(scr && scr.querySelector('.sidebar'));
+  b.style.display = has ? 'block' : 'none';
+  const col = document.body.classList.contains('side-collapsed');
+  b.textContent = col ? '»' : '«';
+}
+function toggleSidebar(){
+  const c = document.body.classList.toggle('side-collapsed');
+  try { localStorage.setItem('sp_side_collapsed', c ? '1' : '0'); } catch(e){}
+  updateSideToggle();
+}
+(function(){
+  try { if(localStorage.getItem('sp_side_collapsed') === '1') document.body.classList.add('side-collapsed'); } catch(e){}
+  const _go = window.go;
+  window.go = function(t){ const r = _go.apply(this, arguments); updateSideToggle(); return r; };
+  window.addEventListener('resize', updateSideToggle);
+})();
 </script>
 </body>
 </html>
