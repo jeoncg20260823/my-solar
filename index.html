@@ -441,7 +441,7 @@
 <body>
 
 <button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.12</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.13</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -588,7 +588,7 @@
           <div class="panel-head-title" id="bizdash-activity-total">업무진행상황 — 0건</div>
         </div>
         <div class="grid-wrap" style="max-height:420px;overflow-y:auto;">
-          <table class="editgrid" id="bizdash-activity-table" style="min-width:1200px;">
+          <table class="editgrid" id="bizdash-activity-table" style="min-width:760px;">
             <tr><th>일자</th><th>구분</th><th>프로젝트번호</th><th>고객사명</th><th>공정명</th><th>진행자</th><th>수행내용</th></tr>
           </table>
         </div>
@@ -1321,7 +1321,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.12'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.13'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -3670,7 +3670,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     if(!isSystemAdmin()){ alert('삭제 권한이 없습니다. (시스템관리자만 가능)'); return; }
     const { breakdown } = await countRelatedRecords(context, key);
     const detail = breakdown.length ? ` (연관된 ${breakdown.join(', ')}이 있습니다)` : '';
-    if(!confirm(`정말 삭제하시겠습니까?${detail}\n휴지통으로 이동되며, 필요 시 복구할 수 있습니다.`)) return;
+    if(!await uiConfirm(`정말 삭제하시겠습니까?${detail}\n휴지통으로 이동되며, 필요 시 복구할 수 있습니다.`)) return;
     try {
       await sb.from(table).update({ is_deleted:true, deleted_at:new Date().toISOString() }).eq(idCol, id);
       await logAudit(table, key || id, 'delete');
@@ -3701,7 +3701,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
       alert(`연관된 ${breakdown.join(', ')}이 있어 완전삭제할 수 없습니다. 먼저 관련 데이터를 정리한 뒤 다시 시도해 주세요.`);
       return;
     }
-    if(!confirm('완전히 삭제하면 복구할 수 없습니다. 계속하시겠습니까?')) return;
+    if(!await uiConfirm('완전히 삭제하면 복구할 수 없습니다. 계속하시겠습니까?')) return;
     try {
       await sb.from(table).delete().eq(idCol, id);
       await logAudit(table, key || id, 'permanent_delete');
@@ -4109,8 +4109,10 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     const end = document.getElementById('activity-date-end').value;
     const mgr = document.getElementById('activity-manager-filter').value;
     const entries = [];
+    const heldSet = heldConfirmedSet();
     function collect(list, kind, label){
       list.forEach(proj=>{
+        if(heldSet.has(proj.id)) return; // 취소·보류 확정 프로젝트 제외
         const data = PROJECT_STEP_DATA[kind+'_'+proj.id];
         if(!data) return;
         data.forEach(step=>{
@@ -4127,14 +4129,25 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     }
     collect(PRE_PROJECTS, 'pre', '사전');
     collect(PROG_PROJECTS, 'prog', '진행');
-    entries.sort((a,b)=> b.date.localeCompare(a.date));
+    entries.sort((a,b)=> b.date.localeCompare(a.date) || String(a.id).localeCompare(String(b.id)));
     const table = document.getElementById('bizdash-activity-table');
     table.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
-    entries.forEach(e=>{
-      const tr = document.createElement('tr');
-      const goFn = e.kind==='사전' ? `go('dashboard');selectPreProject('${e.id}','${e.company.replace(/'/g,"\\'")}')` : `go('progress');selectProgressProject('${e.id}','${e.company.replace(/'/g,"\\'")}')`;
-      tr.innerHTML = `<td class="readonly-cell">${e.date}</td><td class="readonly-cell">${e.kind}</td><td class="mono link-cell" onclick="${goFn}">${e.id}</td><td>${e.company}</td><td>${e.step}</td><td>${e.actor}</td><td>${e.step} ${e.action}</td>`;
-      table.appendChild(tr);
+    table.rows[0].innerHTML = '<th>프로젝트번호</th><th>고객사명</th><th>구분</th><th>공정명</th><th>진행자</th><th>수행내용</th>';
+    const DOW = ['일','월','화','수','목','금','토'];
+    const byDate = {};
+    entries.forEach(e=>{ (byDate[e.date] = byDate[e.date] || []).push(e); });
+    Object.keys(byDate).sort().reverse().forEach(d=>{
+      const list = byDate[d];
+      const dw = DOW[new Date(d+'T00:00:00').getDay()] || '';
+      const head = document.createElement('tr');
+      head.innerHTML = `<td colspan="6" style="background:#E3F4EC;color:#0d6b43;font-weight:700;padding:9px 14px;text-align:left;">📅 ${d}${dw?` (${dw})`:''} <span style="font-weight:500;color:var(--slate);margin-left:6px;">${list.length}건</span></td>`;
+      table.appendChild(head);
+      list.forEach(e=>{
+        const tr = document.createElement('tr');
+        const goFn = e.kind==='사전' ? `go('dashboard');selectPreProject('${e.id}','${e.company.replace(/'/g,"\\'")}')` : `go('progress');selectProgressProject('${e.id}','${e.company.replace(/'/g,"\\'")}')`;
+        tr.innerHTML = `<td class="mono link-cell" onclick="${goFn}">${e.id}</td><td>${e.company}</td><td class="readonly-cell">${e.kind}</td><td>${e.step}</td><td>${e.actor}</td><td>${e.action}</td>`;
+        table.appendChild(tr);
+      });
     });
     document.getElementById('bizdash-activity-total').textContent = `업무진행상황 — ${entries.length}건`;
   }
@@ -4153,6 +4166,8 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     if(!isFullAccessUser() && CURRENT_LOGIN_USER){
       preRows = preRows.filter(r => isAssignedToPreRow(r, CURRENT_LOGIN_USER.name));
     }
+    const _held = heldConfirmedSet(); // 취소·보류 확정 프로젝트는 현황에서 제외
+    preRows = preRows.filter(r => !_held.has(r.querySelector('.link-cell').textContent.trim()));
     const preTable = document.getElementById('bizdash-pre-table');
     preTable.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
     preRows.forEach(r=>{
@@ -4179,6 +4194,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     if(!isFullAccessUser() && CURRENT_LOGIN_USER){
       progRows = progRows.filter(r => isAssignedToProgRow(r, CURRENT_LOGIN_USER.name));
     }
+    progRows = progRows.filter(r => !_held.has(r.children[0].textContent.trim()));
     const progTable = document.getElementById('bizdash-prog-table');
     progTable.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
     progRows.forEach(r=>{
@@ -4270,12 +4286,12 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
 
   // 공정 계획일정 재수립: 프로젝트 전체 단계의 계획시작/계획종료를 기준일자 기준으로 다시 계산합니다.
   // 실적(실적시작일/실적종료일)은 절대 건드리지 않습니다.
-  function rescheduleProcessDates(kind){
+  async function rescheduleProcessDates(kind){
     const id = kind==='pre' ? window._currentPreId : window._currentProgId;
     if(!id) return;
     const baseVal = document.getElementById('pd-reschedule-base').value;
     if(!baseVal){ alert('기준일자를 입력해 주세요.'); return; }
-    if(!confirm('프로젝트 전체 단계의 계획일정을 기준일자로 다시 계산합니다. 실적(실적시작일/실적종료일)은 그대로 유지됩니다. 계속하시겠습니까?')) return;
+    if(!await uiConfirm('프로젝트 전체 단계의 계획일정을 기준일자로 다시 계산합니다. 실적(실적시작일/실적종료일)은 그대로 유지됩니다. 계속하시겠습니까?')) return;
     const offsets = kind==='pre' ? PRE_OFFSETS : PROG_OFFSETS;
     const data = getStepData(kind, id).map(r => ({...r})); // shallow-clone: 아직 저장 전이므로 실제 배열은 건드리지 않습니다.
     const base = new Date(baseVal + 'T00:00:00');
@@ -5002,18 +5018,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     });
   }
   function showConfirmDialog(o){
-    window._cfmOk = o.onOk; window._cfmCancel = o.onCancel;
-    document.getElementById('modal-content').innerHTML = `
-      <div style="text-align:center;padding:6px 6px 2px;min-width:250px;max-width:340px;">
-        <div style="width:54px;height:54px;border-radius:50%;background:#E3F4EC;color:#128A57;font-size:26px;line-height:54px;margin:0 auto 12px;">${o.icon||'?'}</div>
-        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">${o.title}</div>
-        <div style="font-size:13px;line-height:1.65;color:var(--slate);">${o.message}</div>
-      </div>
-      <div class="modal-actions" style="justify-content:center;gap:10px;margin-top:20px;">
-        <button class="btn-cancel" onclick="_cfmCancel()">취소</button>
-        <button class="btn-save" style="opacity:1;cursor:pointer;min-width:90px;" onclick="_cfmOk()">${o.okLabel||'확인'}</button>
-      </div>`;
-    document.getElementById('modal-overlay').classList.add('open');
+    uiDialog({ icon:o.icon, title:o.title, html:o.message, okLabel:o.okLabel, cancel:true }).then(ok=>{ if(ok){ if(o.onOk) o.onOk(); } else if(o.onCancel) o.onCancel(); });
   }
   function cancelHoldConfirm(){
     const sel = window._pendingHoldSelect;
@@ -5309,7 +5314,7 @@ async function doSetup(){
   showErr('setup-error','');
   document.getElementById('setup-pw').value = ''; document.getElementById('setup-pw2').value = '';
   await enterApp();
-  if(window.PublicKeyCredential && confirm('지문·얼굴로도 잠금을 풀 수 있게 설정할까요?\n(나중에 설정 메뉴에서도 할 수 있습니다)')) registerBio();
+  if(window.PublicKeyCredential && await uiConfirm('지문·얼굴로도 잠금을 풀 수 있게 설정할까요?\n(나중에 설정 메뉴에서도 할 수 있습니다)')) registerBio();
 }
 async function doUnlock(){
   const auth = authLoad(); if(!auth) return initLock();
@@ -5359,7 +5364,7 @@ async function registerBio(){
 }
 async function toggleBio(){
   const auth = authLoad(); if(!auth) return;
-  if(auth.credId){ if(confirm('지문·얼굴 잠금해제를 끌까요? (암호로만 열 수 있게 됩니다)')){ auth.credId = null; authSave(auth); renderSettings(); } }
+  if(auth.credId){ if(await uiConfirm('지문·얼굴 잠금해제를 끌까요? (암호로만 열 수 있게 됩니다)')){ auth.credId = null; authSave(auth); renderSettings(); } }
   else await registerBio();
 }
 async function changePasscode(){
@@ -5415,8 +5420,8 @@ function lockApp(auto){
   go('welcome');
   if(auto === true && auth && auth.credId && window.PublicKeyCredential) setTimeout(()=>{ unlockWithBio(true); }, 500);
 }
-function forgotPasscode(){
-  if(!confirm('암호를 잊으면 복구할 수 없어서, 이 기기의 데이터를 모두 지우고 처음부터 시작해야 합니다.\n(백업 파일이 있다면 시작한 뒤 불러올 수 있습니다)\n\n지금 모두 지울까요?')) return;
+async function forgotPasscode(){
+  if(!await uiConfirm('암호를 잊으면 복구할 수 없어서, 이 기기의 데이터를 모두 지우고 처음부터 시작해야 합니다.\n(백업 파일이 있다면 시작한 뒤 불러올 수 있습니다)\n\n지금 모두 지울까요?')) return;
   wipeNow();
 }
 async function wipeNow(){
@@ -5424,9 +5429,9 @@ async function wipeNow(){
   [AUTH_KEY, LAST_BACKUP_KEY, AUTOLOCK_KEY].forEach(lsDel);
   location.reload();
 }
-function wipeEverything(){
-  if(!confirm('이 기기의 모든 데이터와 암호 설정이 지워집니다. 백업하셨나요?\n계속할까요?')) return;
-  if(!confirm('정말 전체 삭제할까요? 되돌릴 수 없습니다.')) return;
+async function wipeEverything(){
+  if(!await uiConfirm('이 기기의 모든 데이터와 암호 설정이 지워집니다. 백업하셨나요?\n계속할까요?')) return;
+  if(!await uiConfirm('정말 전체 삭제할까요? 되돌릴 수 없습니다.')) return;
   wipeNow();
 }
 // ---- 자동 잠금 ----
@@ -5480,11 +5485,11 @@ async function importBackup(input){
   try { obj = JSON.parse(await f.text()); } catch(e){ alert('백업 파일을 읽을 수 없습니다.'); return; }
   if(!obj || obj.app !== 'solar-personal'){ alert('이 앱에서 만든 백업 파일이 아닙니다.'); return; }
   const cnt = (obj.tables.pre_project_info||[]).length + ' / ' + (obj.tables.prog_project_info||[]).length;
-  if(!confirm(`백업 파일(${fmtDT(obj.exportedAt)})을 불러옵니다.\n사전/진행 프로젝트: ${cnt}건\n\n현재 데이터는 이 내용으로 교체됩니다. 교체 직전 현재 데이터를 자동으로 백업 파일로 저장합니다.\n계속할까요?`)) return;
+  if(!await uiConfirm(`백업 파일(${fmtDT(obj.exportedAt)})을 불러옵니다.\n사전/진행 프로젝트: ${cnt}건\n\n현재 데이터는 이 내용으로 교체됩니다. 교체 직전 현재 데이터를 자동으로 백업 파일로 저장합니다.\n계속할까요?`)) return;
   if(hasAnyData()) await exportBackup('교체전_자동백업');
   try { await LocalDB.importAll(obj); } catch(e){ alert('불러오기에 실패했습니다: ' + e.message); return; }
   await ensureSelfUser(CURRENT_LOGIN_USER.name);
-  alert('불러오기를 완료했습니다.');
+  await alert('불러오기를 완료했습니다.');
   location.reload();
 }
 function renderSettings(){
@@ -5538,7 +5543,7 @@ async function mobileStepChanged(el, kind, id){
   const reachedFinal = (cur === data.length - 1) && data[data.length-1].stage === '완료';
   if(reachedFinal && prev.stage !== '완료' && row.order === data.length){
     if(kind === 'pre'){
-      if(confirm('마지막 단계가 완료되었습니다.\n진행 프로젝트(발전사업허가~상업운전)를 지금 만들까요?')) openProcessModal('prog', proj.name, id);
+      if(await uiConfirm('마지막 단계가 완료되었습니다.\n진행 프로젝트(발전사업허가~상업운전)를 지금 만들까요?')) openProcessModal('prog', proj.name, id);
     } else {
       alert('상업운전개시까지 완료되었습니다. 수고하셨습니다!');
     }
@@ -5632,7 +5637,7 @@ initLock();
     if(!rec.company_name) return err('회사명을 입력하세요.');
     if(costStr!==''){ const n = Number(costStr); if(!isFinite(n)||n<0) return err('영업비는 0 이상의 숫자로 입력하세요.'); rec.sales_cost = n; } else rec.sales_cost = null;
     const dup = LocalDB.rows('spc_epc').find(x=>!x.is_deleted && x.id!==editingId && x.company_name===rec.company_name);
-    if(dup && !confirm(`같은 이름("${rec.company_name}")이 이미 등록되어 있습니다. 그래도 저장할까요?`)) return;
+    if(dup && !await uiConfirm(`같은 이름("${rec.company_name}")이 이미 등록되어 있습니다. 그래도 저장할까요?`)) return;
     rec.updated_at = new Date().toISOString();
     if(editingId){
       const old = LocalDB.rows('spc_epc').find(x=>x.id===editingId);
@@ -5647,11 +5652,11 @@ initLock();
     closeModal(); renderSpcEpc();
   };
   const byId = id => LocalDB.rows('spc_epc').find(x=>x.id===id);
-  window.spcDelete = async id=>{ const r=byId(id); if(!r||!confirm(`"${r.company_name}"을(를) 휴지통으로 이동할까요?`)) return;
+  window.spcDelete = async id=>{ const r=byId(id); if(!r||!await uiConfirm(`"${r.company_name}"을(를) 휴지통으로 이동할까요?`)) return;
     await sb.from('spc_epc').update({is_deleted:true}).eq('id',id); logAudit('spc_epc', r.company_name, 'delete'); renderSpcEpc(); };
   window.spcRestore = async id=>{ const r=byId(id); if(!r) return;
     await sb.from('spc_epc').update({is_deleted:false}).eq('id',id); logAudit('spc_epc', r.company_name, 'restore'); renderSpcEpc(); };
-  window.spcPermDelete = async id=>{ const r=byId(id); if(!r||!confirm(`"${r.company_name}"을(를) 완전히 삭제할까요? 되돌릴 수 없습니다.`)) return;
+  window.spcPermDelete = async id=>{ const r=byId(id); if(!r||!await uiConfirm(`"${r.company_name}"을(를) 완전히 삭제할까요? 되돌릴 수 없습니다.`)) return;
     await sb.from('spc_epc').delete().eq('id',id); logAudit('spc_epc', r.company_name, 'permanent_delete'); renderSpcEpc(); };
 })();
 </script>
@@ -5659,6 +5664,7 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.13', date:'2026-12-04', items:['사업현황 대시보드의 사전·진행 프로젝트 현황, 업무진행상황에서 취소·보류 확정 건 제외', '버튼을 눌러 나타나는 모든 확인·안내 메시지를 확정창과 같은 보기 좋은 창으로 통일', '업무진행상황을 일자별로 묶어서 표시 (프로젝트번호·고객사명·공정명·진행자·수행내용)'] },
   { v:'v1.12', date:'2026-12-04', items:['공정 현황 패널에서도 취소·보류 확정 프로젝트 제외', '공정 상세 관리에서 진행단계 "보류취소" 체크를 해제해도 이전 상태로 돌아오지 않던 오류 수정'] },
   { v:'v1.11', date:'2026-12-04', items:['사전/진행 프로젝트 리스트 위 카드(전체 건수·단계별 건수)에서도 취소·보류 확정 건 제외'] },
   { v:'v1.10', date:'2026-12-04', items:['취소·보류 확정 시 확인 메시지를 보기 좋은 안내창으로 변경', '취소·보류 확정된 프로젝트는 사전/진행 프로젝트 관리 목록에서 제외 (확정을 되돌리면 다시 표시)'] },
@@ -5778,6 +5784,75 @@ async function saveHoldRequest(){
   closeModal();
   await loadHoldsFromSupabase();
 }
+</script>
+
+<script>
+// ===== 공통 안내창 (alert / confirm 대체) =====
+(function(){
+  const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let queue = [], active = null, root = null;
+  function ensure(){
+    if(root) return;
+    root = document.createElement('div');
+    root.id = 'ui-dialog';
+    root.style.cssText = 'position:fixed;inset:0;background:rgba(11,37,69,0.5);display:none;align-items:center;justify-content:center;z-index:500;padding:16px;box-sizing:border-box;';
+    root.innerHTML = '<div id="ui-dialog-box" style="background:#fff;border-radius:16px;padding:26px 24px 20px;width:100%;max-width:360px;box-shadow:0 12px 40px rgba(0,0,0,0.3);text-align:center;"></div>';
+    document.body.appendChild(root);
+    document.addEventListener('keydown', e=>{
+      if(!active) return;
+      if(e.key === 'Escape'){ e.preventDefault(); done(false); }
+      else if(e.key === 'Enter'){ e.preventDefault(); done(true); }
+    });
+  }
+  function show(){
+    if(active || !queue.length) return;
+    ensure(); active = queue.shift();
+    const o = active.o;
+    const danger = !!o.danger;
+    const box = document.getElementById('ui-dialog-box');
+    box.innerHTML = `
+      <div style="width:54px;height:54px;border-radius:50%;background:${danger?'#FCE9E9':'#E3F4EC'};color:${danger?'#c0392b':'#128A57'};font-size:26px;line-height:54px;margin:0 auto 12px;">${o.icon||'ℹ'}</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px;word-break:keep-all;">${esc(o.title||'')}</div>
+      ${o.body?`<div style="font-size:13px;line-height:1.65;color:var(--slate);word-break:keep-all;">${o.body}</div>`:''}
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;">
+        ${o.cancel?`<button class="btn-cancel" id="ui-dialog-cancel" style="min-width:84px;">취소</button>`:''}
+        <button class="btn-save" id="ui-dialog-ok" style="opacity:1;cursor:pointer;min-width:96px;${danger?'background:#c0392b;':''}">${esc(o.okLabel||'확인')}</button>
+      </div>`;
+    root.style.display = 'flex';
+    document.getElementById('ui-dialog-ok').onclick = ()=>done(true);
+    const c = document.getElementById('ui-dialog-cancel'); if(c) c.onclick = ()=>done(false);
+    document.getElementById('ui-dialog-ok').focus();
+  }
+  function done(v){
+    if(!active) return;
+    const a = active; active = null;
+    root.style.display = 'none';
+    a.resolve(v);
+    setTimeout(show, 0);
+  }
+  // o: {icon, title, text(평문) | html, okLabel, cancel(true면 취소 버튼), danger}
+  window.uiDialog = function(o){
+    return new Promise(resolve=>{
+      const oo = {...o};
+      if(oo.text != null && oo.html == null) oo.body = esc(oo.text).replace(/\n/g,'<br>'); else oo.body = oo.html;
+      queue.push({o:oo, resolve}); show();
+    });
+  };
+  function split(msg){
+    const lines = String(msg).split('\n');
+    if(lines.length > 1) return { title: lines[0], text: lines.slice(1).join('\n').trim() };
+    return { title: null, text: String(msg) };
+  }
+  window.uiConfirm = function(msg, opts){
+    const sp = split(msg);
+    const danger = /삭제|지워|지웁|초기화|되돌릴 수 없/.test(msg);
+    return uiDialog({ icon: danger ? '⚠' : '?', title: sp.title || '확인', text: sp.title ? sp.text : String(msg), cancel:true, danger, okLabel: (opts&&opts.okLabel) || (danger ? '진행' : '확인') });
+  };
+  window.alert = function(msg){
+    const sp = split(msg);
+    return uiDialog({ icon:'ℹ', title: sp.title || '알림', text: sp.title ? sp.text : String(msg), okLabel:'확인' });
+  };
+})();
 </script>
 </body>
 </html>
