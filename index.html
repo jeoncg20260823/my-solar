@@ -441,7 +441,7 @@
 <body>
 
 <button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.10</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.12</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -1321,7 +1321,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.10'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.12'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -3368,6 +3368,25 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
         tr.classList.toggle('held-hidden', !trash && set.has(link.textContent.trim()));
       });
     });
+    // 리스트 위 카드(단계별 건수·전체 건수)도 같은 기준으로 다시 계산
+    [['pre-step-chips','grid-pre-list'],['progress-step-chips','grid-progress']].forEach(([cid,gid])=>{
+      const box = document.getElementById(cid); if(!box) return;
+      const counts = {};
+      document.querySelectorAll(`#${gid} tr[data-step]`).forEach(r=>{ if(r.classList.contains('held-hidden')) return; counts[r.dataset.step] = (counts[r.dataset.step]||0) + 1; });
+      box.querySelectorAll('.step-chip').forEach(chip=>{ const c = chip.querySelector('.step-chip-count'); if(c) c.textContent = counts[chip.dataset.step] || 0; });
+    });
+    if(typeof updatePreTotalCount === 'function') updatePreTotalCount();
+    if(typeof updateProgTotalCount === 'function') updateProgTotalCount();
+    // 공정 현황 패널: 선택돼 있던 프로젝트가 취소·보류 확정되면 비움
+    [['_currentPreId','pre-current-label','pre-timeline',PRE_STEPS,'pre-unset-badge','사전프로젝트번호를 클릭해 선택'],
+     ['_currentProgId','progress-current-label','progress-timeline',PROG_STEPS,'progress-unset-badge','진행프로젝트번호를 클릭해 선택']].forEach(([key,lab,tl,steps,badge,txt])=>{
+      if(window[key] && set.has(window[key])){
+        window[key] = null;
+        const l = document.getElementById(lab); if(l) l.textContent = txt;
+        renderTimeline(tl, steps, -1);
+        const b = document.getElementById(badge); if(b) b.style.display = 'none';
+      }
+    });
   }
   (function(){
     const st = document.createElement('style'); st.textContent = '.held-hidden{display:none !important;}'; document.head.appendChild(st);
@@ -3441,6 +3460,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     if(checkbox.checked){
       setStageBadge(rowEl, '보류취소');
     } else {
+      rowEl.querySelector('.pd-stage-value').value = '예정'; // 보류취소 표시를 먼저 풀어야 실적일자 기준으로 단계가 다시 계산됨
       syncStageFromDates(rowEl);
     }
   }
@@ -3948,12 +3968,12 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   }
 
   function updatePreTotalCount(){
-    const visible = Array.from(document.querySelectorAll('#grid-pre-list tr[data-step]')).filter(r=>r.style.display!=='none').length;
+    const visible = Array.from(document.querySelectorAll('#grid-pre-list tr[data-step]')).filter(r=>r.style.display!=='none' && !r.classList.contains('held-hidden')).length;
     const el = document.getElementById('pre-total-value');
     if(el) el.innerHTML = `${visible}<span class="unit" style="color:rgba(255,255,255,0.6)">건</span>`;
   }
   function updateProgTotalCount(){
-    const visible = Array.from(document.querySelectorAll('#grid-progress tr[data-status]')).filter(r=>r.style.display!=='none').length;
+    const visible = Array.from(document.querySelectorAll('#grid-progress tr[data-status]')).filter(r=>r.style.display!=='none' && !r.classList.contains('held-hidden')).length;
     const el = document.getElementById('progress-total-value');
     if(el) el.innerHTML = `${visible}<span class="unit" style="color:rgba(255,255,255,0.6)">건</span>`;
   }
@@ -4735,7 +4755,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     const rows = Array.from(document.querySelectorAll(`#${tableId} tr[${selectorRowAttr}]`));
     const counts = {};
     steps.forEach(s=>counts[s]=0);
-    rows.forEach(r=>{ const s = r.dataset.step; if(s in counts) counts[s]++; });
+    rows.forEach(r=>{ if(r.classList.contains('held-hidden')) return; const s = r.dataset.step; if(s in counts) counts[s]++; });
     container.innerHTML = steps.map(s=>`<div class="step-chip" data-step="${s}"><div class="step-chip-count">${counts[s]}</div><div class="step-chip-label">${s}</div></div>`).join('');
     container.querySelectorAll('.step-chip').forEach(chip=>{
       chip.addEventListener('click', ()=>{
@@ -5639,6 +5659,8 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.12', date:'2026-12-04', items:['공정 현황 패널에서도 취소·보류 확정 프로젝트 제외', '공정 상세 관리에서 진행단계 "보류취소" 체크를 해제해도 이전 상태로 돌아오지 않던 오류 수정'] },
+  { v:'v1.11', date:'2026-12-04', items:['사전/진행 프로젝트 리스트 위 카드(전체 건수·단계별 건수)에서도 취소·보류 확정 건 제외'] },
   { v:'v1.10', date:'2026-12-04', items:['취소·보류 확정 시 확인 메시지를 보기 좋은 안내창으로 변경', '취소·보류 확정된 프로젝트는 사전/진행 프로젝트 관리 목록에서 제외 (확정을 되돌리면 다시 표시)'] },
   { v:'v1.9', date:'2026-12-04', items:['취소보류 화면의 영업프리랜서·영업담당을 목록에서 선택하도록 변경', '표 수정 시 저장 버튼이 활성화되도록 보강 (폰 키보드 입력 포함)'] },
   { v:'v1.8', date:'2026-12-04', items:['취소·보류 등록 시 영업프리랜서·영업담당이 고객 정보에서 자동으로 채워지도록 수정'] },
