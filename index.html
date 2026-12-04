@@ -261,6 +261,40 @@
      항상 왼쪽에 고정되어 보이도록 고정(sticky) 처리합니다. */
   table.editgrid td:first-child{ position:sticky; left:0; z-index:1; background:#fff; }
   table.editgrid th:first-child{ position:sticky; left:0; z-index:3; }
+  /* 프로젝트 리스트: 고객사명 열을 맨 왼쪽에 표시·고정하고, 프로젝트번호가 그 다음, 나머지는 옆으로 스크롤 (열 위치만 화면에서 맞바꿈) */
+  #grid-pre-list td:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-pre-list th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-pre-list td:first-child{ position:static; }
+  #grid-pre-list th:first-child{ left:auto; z-index:2; }
+  #grid-pre-list td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-pre-list th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-progress td:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-progress th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-progress td:first-child{ position:static; }
+  #grid-progress th:first-child{ left:auto; z-index:2; }
+  #grid-progress td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-progress th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #bizdash-pre-table td:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #bizdash-pre-table th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #bizdash-pre-table td:first-child{ position:static; }
+  #bizdash-pre-table th:first-child{ left:auto; z-index:2; }
+  #bizdash-pre-table td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
+  #bizdash-pre-table th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #bizdash-prog-table td:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #bizdash-prog-table th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #bizdash-prog-table td:first-child{ position:static; }
+  #bizdash-prog-table th:first-child{ left:auto; z-index:2; }
+  #bizdash-prog-table td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
+  #bizdash-prog-table th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-holds td:nth-child(1){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-holds th:nth-child(1){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-holds td:nth-child(2){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-holds th:nth-child(2){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
+  #grid-holds td:first-child{ position:static; }
+  #grid-holds th:first-child{ left:auto; z-index:2; }
+  #grid-holds td:nth-child(3){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-260px); position:sticky; left:260px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-holds th:nth-child(3){ width:150px; min-width:150px; max-width:150px; transform:translateX(-260px); position:sticky; left:260px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-holds td.readonly-cell:nth-child(3){ background:var(--paper); }
   #bizdash-activity-table td.act-sticky{ position:sticky; left:0; z-index:2; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
   table.editgrid td.readonly-cell:first-child{ background:var(--paper); }
   #grid-customers th:nth-child(1), #grid-customers td:nth-child(1){ min-width:150px; }
@@ -442,7 +476,7 @@
 <body>
 
 <button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.16</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.19</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -1322,7 +1356,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.16'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.19'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -5699,6 +5733,9 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.19', date:'2026-12-04', items:['폰 뒤로가기(<) 버튼을 누르면 홈(사업현황 대시보드)으로 복귀 — 열린 창이 있으면 먼저 닫고, 홈에서는 한 번 더 눌러야 종료'] },
+  { v:'v1.18', date:'2026-12-04', items:['프로젝트 리스트에서 고객사명을 맨 왼쪽, 프로젝트번호를 그 다음에 표시'] },
+  { v:'v1.17', date:'2026-12-04', items:['사전·진행·취소보류 프로젝트 리스트와 대시보드 현황 리스트도 옆으로 스크롤할 때 고객사명 열만 고정'] },
   { v:'v1.16', date:'2026-12-04', items:['업무진행상황 열 순서를 고객사명·프로젝트번호 순으로 변경하고, 옆으로 스크롤해도 고객사명 열은 고정'] },
   { v:'v1.15', date:'2026-12-04', items:['백업 불러오기 직전의 "교체전_자동백업" 저장 창이 불러온 파일이 있는 폴더에서 열리도록 변경'] },
   { v:'v1.14', date:'2026-12-04', items:['백업 파일 만들기: 저장 창에서 내 파일의 폴더·파일명을 직접 선택 (PC·지원 브라우저)', '백업 파일 불러오기: 내 파일 선택 창에서 백업 파일 선택'] },
@@ -5890,6 +5927,44 @@ async function saveHoldRequest(){
     const sp = split(msg);
     return uiDialog({ icon:'ℹ', title: sp.title || '알림', text: sp.title ? sp.text : String(msg), okLabel:'확인' });
   };
+})();
+</script>
+
+<script>
+// ===== 폰 뒤로가기(<) 버튼: 어느 화면에서든 홈(사업현황 대시보드)으로 복귀, 홈에서는 두 번 눌러 종료 =====
+(function(){
+  let ready = false, exitArmed = false, exitTimer = null;
+  function toast(msg){
+    let t = document.getElementById('back-toast');
+    if(!t){ t = document.createElement('div'); t.id = 'back-toast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(20,30,26,0.9);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;z-index:600;max-width:86vw;text-align:center;';
+      document.body.appendChild(t); }
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.display = 'none'; }, 2000);
+  }
+  function activeId(){ const a = document.querySelector('.screen.active'); return a ? a.id : ''; }
+  function initBackNav(){
+    if(ready) return; ready = true;
+    try { history.replaceState({ sp:'base' }, ''); history.pushState({ sp:'app' }, ''); } catch(e){}
+  }
+  const _enter = window.enterApp;
+  window.enterApp = async function(){ const r = await _enter.apply(this, arguments); initBackNav(); return r; };
+  window.addEventListener('popstate', function(){
+    if(!ready) return;
+    const keep = () => { try { history.pushState({ sp:'app' }, ''); } catch(e){} };
+    // 1) 열려 있는 창(안내창·입력창)이 있으면 그것부터 닫기
+    const ud = document.getElementById('ui-dialog');
+    if(ud && ud.style.display === 'flex'){ const c = document.getElementById('ui-dialog-cancel') || document.getElementById('ui-dialog-ok'); if(c) c.click(); keep(); return; }
+    const mo = document.getElementById('modal-overlay');
+    if(mo && mo.classList.contains('open')){ try { closeModal(); } catch(e){ mo.classList.remove('open'); } keep(); return; }
+    // 2) 잠금 화면이면 그대로 유지
+    if(activeId() === 'screen-welcome'){ keep(); return; }
+    // 3) 홈이 아니면 홈으로
+    if(activeId() !== 'screen-bizdash'){ go('bizdash'); keep(); return; }
+    // 4) 홈에서는 두 번 눌러 종료
+    if(!exitArmed){ exitArmed = true; toast('뒤로가기를 한 번 더 누르면 종료됩니다'); keep(); clearTimeout(exitTimer); exitTimer = setTimeout(()=>{ exitArmed = false; }, 2000); return; }
+    exitArmed = false; history.back();
+  });
 })();
 </script>
 </body>
