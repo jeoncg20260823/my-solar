@@ -441,7 +441,7 @@
 <body>
 
 <button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.9</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.10</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -1321,7 +1321,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.9'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.10'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -3344,20 +3344,39 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     return idx;
   }
   // 취소보류 프로젝트 관리에서 "확정완료" 처리된 건인지 확인
-  function isHeldConfirmed(id){
-    const rows = document.querySelectorAll('#grid-holds tr');
-    for(const tr of rows){
-      const link = tr.querySelector('.link-cell');
-      if(!link) continue;
-      const projId = link.textContent.trim();
-      const otherId = tr.children[1] ? tr.children[1].textContent.trim() : '';
-      if(projId === id || otherId === id){
-        const sel = tr.children[8] ? tr.children[8].querySelector('select') : null;
-        if(sel && sel.value === '확정완료') return true;
-      }
-    }
-    return false;
+  function heldConfirmedSet(){
+    const set = new Set();
+    try {
+      LocalDB.rows('hold_cancel_requests').forEach(h=>{
+        if(h.is_deleted || h.confirm_status !== '확정완료') return;
+        if(h.pre_project_no) set.add(h.pre_project_no);
+        if(h.prog_project_no) set.add(h.prog_project_no);
+      });
+    } catch(e){}
+    return set;
   }
+  function isHeldConfirmed(id){ return heldConfirmedSet().has(id); }
+  // 취소·보류 확정된 프로젝트는 사전/진행 프로젝트 관리 목록에서 숨김
+  function applyHeldExclusion(){
+    const set = heldConfirmedSet();
+    [['grid-pre-list','pre-list'],['grid-progress','progress']].forEach(([gid,key])=>{
+      const table = document.getElementById(gid); if(!table) return;
+      const trash = !!GRID_TRASH_MODE[key];
+      table.querySelectorAll('tr').forEach(tr=>{
+        const link = tr.querySelector('.link-cell');
+        if(!link || tr.querySelector('th')) return;
+        tr.classList.toggle('held-hidden', !trash && set.has(link.textContent.trim()));
+      });
+    });
+  }
+  (function(){
+    const st = document.createElement('style'); st.textContent = '.held-hidden{display:none !important;}'; document.head.appendChild(st);
+    ['grid-pre-list','grid-progress'].forEach(gid=>{
+      const t = document.getElementById(gid); if(!t) return;
+      let busy = false;
+      new MutationObserver(()=>{ if(busy) return; busy = true; setTimeout(()=>{ busy = false; applyHeldExclusion(); }, 0); }).observe(t, {childList:true, subtree:true});
+    });
+  })();
   // 진행상태(프로젝트 레벨) = 진행중 / 완료 / 취소보류 3가지, 실적 데이터 기반 자동 계산
   function computeProjectStatus(kind, id, data){
     if(isHeldConfirmed(id)) return '취소보류';
@@ -4949,12 +4968,32 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
       return;
     }
     const isConfirmingNow = next === '확정완료';
-    if(!confirm(isConfirmingNow ? '이 취소·보류 건을 확정할까요?\n확정하면 내용 수정이 잠깁니다.' : '확정을 취소하고 대기 상태로 되돌릴까요?\n(이후 내용을 다시 수정할 수 있습니다)')){
-      sel.value = prev; return;
-    }
     window._pendingHoldDirection = next;
     window._pendingHoldSelect = sel;
-    confirmHold();
+    showConfirmDialog({
+      icon: isConfirmingNow ? '✔' : '↩',
+      title: isConfirmingNow ? '취소·보류를 확정할까요?' : '확정을 취소할까요?',
+      message: isConfirmingNow
+        ? '확정하면 이 프로젝트는 <b>사전·진행 프로젝트 관리 목록에서 제외</b>되고, 내용 수정이 잠깁니다.'
+        : '대기 상태로 되돌리면 프로젝트가 <b>사전·진행 프로젝트 관리 목록에 다시 표시</b>되고, 내용을 다시 수정할 수 있습니다.',
+      okLabel: isConfirmingNow ? '확정' : '되돌리기',
+      onOk: confirmHold,
+      onCancel: ()=>{ sel.value = prev; closeModal(); }
+    });
+  }
+  function showConfirmDialog(o){
+    window._cfmOk = o.onOk; window._cfmCancel = o.onCancel;
+    document.getElementById('modal-content').innerHTML = `
+      <div style="text-align:center;padding:6px 6px 2px;min-width:250px;max-width:340px;">
+        <div style="width:54px;height:54px;border-radius:50%;background:#E3F4EC;color:#128A57;font-size:26px;line-height:54px;margin:0 auto 12px;">${o.icon||'?'}</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">${o.title}</div>
+        <div style="font-size:13px;line-height:1.65;color:var(--slate);">${o.message}</div>
+      </div>
+      <div class="modal-actions" style="justify-content:center;gap:10px;margin-top:20px;">
+        <button class="btn-cancel" onclick="_cfmCancel()">취소</button>
+        <button class="btn-save" style="opacity:1;cursor:pointer;min-width:90px;" onclick="_cfmOk()">${o.okLabel||'확인'}</button>
+      </div>`;
+    document.getElementById('modal-overlay').classList.add('open');
   }
   function cancelHoldConfirm(){
     const sel = window._pendingHoldSelect;
@@ -4971,7 +5010,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
       row.querySelector('.hold-confirm-date').textContent = isConfirming ? nowStamp() : '-';
       row.dataset.confirmedAt = isConfirming ? new Date().toISOString() : '';
       applyHoldRowLockState(row);
-      saveHoldsToSupabase(); // 실제 DB에 반영 (백그라운드)
+      Promise.resolve(saveHoldsToSupabase()).then(()=>applyHeldExclusion()); // 실제 DB에 반영
     }
     closeModal();
   }
@@ -5600,6 +5639,7 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.10', date:'2026-12-04', items:['취소·보류 확정 시 확인 메시지를 보기 좋은 안내창으로 변경', '취소·보류 확정된 프로젝트는 사전/진행 프로젝트 관리 목록에서 제외 (확정을 되돌리면 다시 표시)'] },
   { v:'v1.9', date:'2026-12-04', items:['취소보류 화면의 영업프리랜서·영업담당을 목록에서 선택하도록 변경', '표 수정 시 저장 버튼이 활성화되도록 보강 (폰 키보드 입력 포함)'] },
   { v:'v1.8', date:'2026-12-04', items:['취소·보류 등록 시 영업프리랜서·영업담당이 고객 정보에서 자동으로 채워지도록 수정'] },
   { v:'v1.7', date:'2026-12-04', items:['취소보류 프로젝트 관리 화면에 "+ 취소·보류 등록" 버튼 추가 (프로젝트 선택·사유 입력 → 등록 후 확정완료로 확정)'] },
