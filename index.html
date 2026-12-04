@@ -441,7 +441,7 @@
 <body>
 
 <button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.6</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.7</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -876,6 +876,7 @@
   <div class="grid-toolbar">
     <div class="grid-toolbar-title">취소보류 프로젝트 관리</div>
     <div class="toolbar-actions">
+      <button class="btn-add" onclick="openHoldRequestForm()">+ 취소·보류 등록</button>
       <button class="btn-cancel" id="trash-toggle-holds" onclick="toggleTrash('holds')">🗑 휴지통</button>
       <button class="btn-save" id="save-holds" disabled onclick="saveGrid('holds')">저장</button>
       <button class="btn-cancel" id="cancel-holds" disabled onclick="cancelGrid('holds')">저장안함</button>
@@ -883,7 +884,7 @@
     </div>
   </div>
   <div style="margin:14px 26px 0;padding:10px 14px;background:#FFF3DE;border-radius:8px;font-size:12px;color:var(--amber-dark);">
-    보류·취소 요청은 각 사전/진행 프로젝트 관리 화면에서 접수됩니다. 이 화면에서는 접수된 요청을 검토하고 확정 처리합니다.
+    취소·보류할 프로젝트는 위의 <b>+ 취소·보류 등록</b>으로 올립니다. 등록한 건은 이 화면에서 사유를 확인하고 <b>확정완료</b>로 바꾸면 확정됩니다.
   </div>
   <div class="req-note screen-subheader">* 항목은 필수 입력입니다</div>
   <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 26px 14px;">
@@ -1320,7 +1321,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.6'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.7'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -5588,6 +5589,7 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.7', date:'2026-12-04', items:['취소보류 프로젝트 관리 화면에 "+ 취소·보류 등록" 버튼 추가 (프로젝트 선택·사유 입력 → 등록 후 확정완료로 확정)'] },
   { v:'v1.6', date:'2026-12-04', items:['가로보기·PC에서 왼쪽 메뉴를 접었다 펼 수 있는 버튼 추가 (메뉴 오른쪽 위 « 버튼, 접은 상태는 기억됨)'] },
   { v:'v1.5', date:'2026-12-03', items:['앱 이름을 "솔라 매니저"로 변경, 앱 아이콘을 태양광 패널 모양으로 변경 (이미 설치한 앱은 삭제 후 다시 설치해야 홈 화면의 이름·아이콘이 바뀝니다)'] },
   { v:'v1.4', date:'2026-12-03', items:['버전 표시를 전체 메뉴 맨 위 "솔라 매니저" 옆으로 이동 (누르면 대시보드의 업데이트 내용이 열립니다)'] },
@@ -5659,6 +5661,47 @@ function toggleSidebar(){
   window.go = function(t){ const r = _go.apply(this, arguments); updateSideToggle(); return r; };
   window.addEventListener('resize', updateSideToggle);
 })();
+</script>
+
+<script>
+// ===== 취소·보류 등록 =====
+function openHoldRequestForm(){
+  const pre = LocalDB.rows('pre_project_info').filter(r=>!r.is_deleted).map(r=>({kind:'pre', no:r.pre_project_no, r}));
+  const prog = LocalDB.rows('prog_project_info').filter(r=>!r.is_deleted).map(r=>({kind:'prog', no:r.prog_project_no, r}));
+  const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window._holdCands = [...pre, ...prog];
+  if(!window._holdCands.length){ alert('등록된 프로젝트가 없습니다. 먼저 고객 관리에서 프로젝트를 만드세요.'); return; }
+  const inp = 'width:100%;padding:10px 12px;border:1px solid #D5DDD8;border-radius:7px;font-size:14px;font-family:inherit;box-sizing:border-box;';
+  const lab = 'display:block;font-size:12px;color:var(--slate);margin:12px 0 4px;';
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-title">취소·보류 등록</div>
+    <label style="${lab}">프로젝트 *</label>
+    <select id="hold-f-proj" style="${inp}">${window._holdCands.map((c,i)=>`<option value="${i}">${c.kind==='pre'?'[사전]':'[진행]'} ${esc(c.no)} · ${esc(c.r.company_name)}</option>`).join('')}</select>
+    <label style="${lab}">발생일자</label><input id="hold-f-date" type="date" style="${inp}" value="${today}">
+    <label style="${lab}">취소·보류 사유 *</label><textarea id="hold-f-reason" style="${inp}height:90px;" placeholder="예: 고객 사정으로 보류"></textarea>
+    <div id="hold-f-err" style="color:#c0392b;font-size:12px;min-height:16px;margin-top:8px;"></div>
+    <div class="modal-actions" style="margin-top:8px;"><button class="btn-cancel" onclick="closeModal()">취소</button><button class="btn-save" style="opacity:1;cursor:pointer;" onclick="saveHoldRequest()">등록</button></div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+async function saveHoldRequest(){
+  const c = window._holdCands[+document.getElementById('hold-f-proj').value];
+  const reason = document.getElementById('hold-f-reason').value.trim();
+  if(!reason){ document.getElementById('hold-f-err').textContent = '사유를 입력하세요.'; return; }
+  const r = c.r;
+  const record = {
+    pre_project_no: c.kind==='pre' ? c.no : (r.pre_project_no || null),
+    prog_project_no: c.kind==='prog' ? c.no : null,
+    company_name: r.company_name || '', freelancer_name: r.freelancer_name || '', sales_rep: r.sales_rep || '',
+    occurred_date: document.getElementById('hold-f-date').value || null, reason,
+    confirm_status: '대기', confirmed_at: null, updated_at: new Date().toISOString(),
+  };
+  const { data, error } = await sb.from('hold_cancel_requests').insert(record).select('id').single();
+  if(error){ document.getElementById('hold-f-err').textContent = '등록 실패: ' + error.message; return; }
+  logAudit('hold_cancel_requests', record.company_name || data.id, 'insert', diffFields({}, record, {company_name:'고객사명', freelancer_name:'영업프리랜서', sales_rep:'영업담당', occurred_date:'발생일자', reason:'보류취소사유', confirm_status:'검토확정'}));
+  closeModal();
+  await loadHoldsFromSupabase();
+}
 </script>
 </body>
 </html>
