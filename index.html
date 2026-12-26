@@ -8,7 +8,7 @@
      (배포 시 manifest.json, icon-192.png, icon-512.png, icon-512-maskable.png, apple-touch-icon.png 를
       index.html과 같은 폴더에 함께 업로드해야 아이콘이 정상적으로 표시됩니다.) -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#128A57">
+<meta name="theme-color" content="#5A2750">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="솔라 매니저">
@@ -18,21 +18,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --navy:#128A57;
-    --navy-2:#159C63;
-    --navy-3:#1DB37A;
-    --amber:#F5B301;
-    --amber-dark:#B98600;
-    --paper:#E6F7EC;
-    --grid-line:#C3EAD3;
-    --ink:#17261F;
-    --slate:#57695F;
+    --navy:#6B2A4F;
+    --navy-2:#A63D55;
+    --navy-3:#C2540A;
+    --amber:#FFB238;
+    --amber-dark:#A05500;
+    --paper:#FFF5EC;
+    --grid-line:#F5D9C4;
+    --ink:#2E1B24;
+    --slate:#75605F;
     --success:#2F9E58;
     --success-bg:#E7F5EC;
-    --danger:#D64545;
+    --danger:#C8283C;
     --info-blue:#2563EB;
     --info-blue-bg:#E8EEFC;
     --white:#FFFFFF;
+    --sunrise:linear-gradient(180deg, #4A2350 0%, #7A2E4D 55%, #B5483A 100%);
+    --sunrise-wide:linear-gradient(120deg, #5A2750 0%, #8E3450 55%, #C2502F 100%);
     --radius:10px;
   }
   *{box-sizing:border-box;}
@@ -99,10 +101,8 @@
   /* ==================== 1. WELCOME SCREEN ==================== */
   #screen-welcome{
     background:
-      linear-gradient(180deg, rgba(18,138,87,0.94), rgba(18,138,87,0.985)),
-      repeating-linear-gradient(0deg, rgba(200,235,215,0.12) 0px, rgba(200,235,215,0.12) 1px, transparent 1px, transparent 44px),
-      repeating-linear-gradient(90deg, rgba(200,235,215,0.12) 0px, rgba(200,235,215,0.12) 1px, transparent 1px, transparent 44px),
-      var(--navy);
+      radial-gradient(circle at 50% 108%, rgba(255,205,110,0.95) 0%, rgba(255,160,70,0.6) 18%, rgba(255,140,60,0) 48%),
+      linear-gradient(180deg, #35193F 0%, #6B2A4F 45%, #B5483A 80%, #E07A35 100%);
     min-height:640px;
     align-items:center;
     justify-content:center;
@@ -127,6 +127,9 @@
   }
   .welcome-form input::placeholder{ color:rgba(255,255,255,0.32); }
   .welcome-form input:focus{ outline:2px solid var(--amber); outline-offset:1px; background:rgba(255,255,255,0.1); }
+  #screen-welcome .welcome-sub, #screen-welcome .welcome-form label{ color:rgba(255,255,255,0.88); }
+  #screen-welcome .welcome-form input{ border-color:rgba(255,255,255,0.4); }
+  #screen-welcome .welcome-form input::placeholder{ color:rgba(255,255,255,0.65); }
   .btn-primary{
     width:100%; padding:13px; border-radius:8px; border:none; background:var(--amber); color:var(--navy);
     font-weight:700; font-size:14.5px; cursor:pointer; font-family:inherit; margin-top:6px;
@@ -135,18 +138,18 @@
   .welcome-foot{ margin-top:22px; color:rgba(255,255,255,0.35); font-size:11.5px; }
 
   /* ==================== 2. OFFICE DASHBOARD ==================== */
-  .sidebar{ width:220px; background:var(--navy); color:#fff; flex-shrink:0; padding:20px 0; display:flex; flex-direction:column; min-height:640px; overflow-y:auto; }
+  .sidebar{ width:220px; background:var(--sunrise); color:#fff; flex-shrink:0; padding:20px 0; display:flex; flex-direction:column; min-height:640px; overflow-y:auto; }
   .side-user{ display:flex; align-items:center; gap:10px; padding:14px 18px; border-top:1px solid rgba(255,255,255,0.1); }
   .side-user-avatar{ width:30px; height:30px; border-radius:50%; background:var(--amber); color:var(--navy); display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700; flex-shrink:0; }
   .side-user-name{ font-size:12.5px; font-weight:700; }
-  .side-user-role{ font-size:10px; color:rgba(255,255,255,0.5); }
+  .side-user-role{ font-size:10px; color:rgba(255,255,255,0.75); }
   .side-brand{ display:flex; align-items:center; gap:10px; padding:0 18px 20px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:14px; }
   .side-brand-name{ font-size:13px; font-weight:700; line-height:1.3; }
   .side-brand-tag{ font-size:10px; color:rgba(255,255,255,0.45); }
-  .side-group{ padding:10px 18px 4px; font-size:10.5px; letter-spacing:.08em; color:rgba(255,255,255,0.4); font-weight:600; }
-  .side-item{ display:block; padding:9px 18px; font-size:13px; color:rgba(255,255,255,0.75); text-decoration:none; border-left:3px solid transparent; cursor:pointer; }
+  .side-group{ padding:10px 18px 4px; font-size:10.5px; letter-spacing:.08em; color:rgba(255,255,255,0.65); font-weight:600; }
+  .side-item{ display:block; padding:9px 18px; font-size:13px; color:rgba(255,255,255,0.85); text-decoration:none; border-left:3px solid transparent; cursor:pointer; }
   .side-item:hover{ background:rgba(255,255,255,0.05); color:#fff; }
-  .side-item.active{ background:rgba(245,166,35,0.12); border-left-color:var(--amber); color:#fff; font-weight:600; }
+  .side-item.active{ background:rgba(255,178,56,0.22); border-left-color:var(--amber); color:#fff; font-weight:600; }
   .side-item.disabled{ cursor:default; color:rgba(255,255,255,0.32); display:flex; align-items:center; justify-content:space-between; padding-right:14px; }
   .side-item.disabled:hover{ background:transparent; color:rgba(255,255,255,0.32); }
   .soon{ font-size:9.5px; background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.4); padding:2px 6px; border-radius:999px; font-weight:600; }
@@ -178,7 +181,7 @@
 
   table.dt{ width:100%; border-collapse:collapse; font-size:12.5px; }
   table.dt th{ text-align:left; padding:10px 18px; background:var(--paper); color:var(--slate); font-weight:600; font-size:11.5px; border-bottom:1px solid var(--grid-line); }
-  table.dt td{ padding:11px 18px; border-bottom:1px solid #EEF2F7; }
+  table.dt td{ padding:11px 18px; border-bottom:1px solid #F7ECE4; }
   table.dt tr:last-child td{ border-bottom:none; }
   .badge{ display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; }
   .badge.ok{ background:var(--success-bg); color:var(--success); }
@@ -192,10 +195,10 @@
      그냥 화면 아래로 잘려서 스크롤이 안 되는 문제가 있었습니다. 상단 인사말/하단 탭 메뉴는
      고정하고, 그 사이 본문(.phone-body)만 세로로 스크롤되도록 높이 체계를 다시 잡았습니다. */
   .phone-wrap{ display:flex; justify-content:center; align-items:stretch; padding:40px 20px; background:var(--paper); min-height:640px; height:100%; }
-  .phone{ width:340px; background:var(--navy); border-radius:34px; padding:12px; box-shadow:0 20px 50px rgba(18,138,87,0.25); display:flex; flex-direction:column; height:100%; }
+  .phone{ width:340px; background:var(--navy); border-radius:34px; padding:12px; box-shadow:0 20px 50px rgba(107,42,79,0.25); display:flex; flex-direction:column; height:100%; }
   .phone-screen{ background:var(--paper); border-radius:24px; overflow:hidden; min-height:600px; flex:1; min-height:0; display:flex; flex-direction:column; }
   .mobile-substate{ min-height:0; }
-  .phone-top{ background:var(--navy); color:#fff; padding:16px 18px 20px; flex-shrink:0; }
+  .phone-top{ background:var(--sunrise-wide); color:#fff; padding:16px 18px 20px; flex-shrink:0; }
   .phone-top-greet{ font-size:11.5px; color:rgba(255,255,255,0.55); margin-bottom:3px; }
   .phone-top-name{ font-size:16px; font-weight:700; }
   .phone-body{ padding:16px; flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
@@ -226,10 +229,8 @@
   /* ==================== 4. CLOSING SCREEN ==================== */
   #screen-closing{
     background:
-      linear-gradient(180deg, rgba(18,138,87,0.92), rgba(18,138,87,0.98)),
-      repeating-linear-gradient(0deg, rgba(200,235,215,0.12) 0px, rgba(200,235,215,0.12) 1px, transparent 1px, transparent 44px),
-      repeating-linear-gradient(90deg, rgba(200,235,215,0.12) 0px, rgba(200,235,215,0.12) 1px, transparent 1px, transparent 44px),
-      var(--navy);
+      radial-gradient(circle at 50% 108%, rgba(255,205,110,0.95) 0%, rgba(255,160,70,0.6) 18%, rgba(255,140,60,0) 48%),
+      linear-gradient(180deg, #35193F 0%, #6B2A4F 45%, #B5483A 80%, #E07A35 100%);
     min-height:640px; align-items:center; justify-content:center; padding:60px 24px; text-align:center;
   }
   .closing-mark{ display:inline-grid; grid-template-columns:repeat(3,10px); grid-template-rows:repeat(2,10px); gap:3px; margin-bottom:22px; opacity:0.9; }
@@ -251,11 +252,11 @@
   .mh-scroll-wrap::-webkit-scrollbar-track{ background:var(--paper); border-radius:0 var(--radius) var(--radius) 0; border-left:1px solid var(--grid-line); }
   .mh-scroll-wrap::-webkit-scrollbar-thumb{ background:var(--navy-3); border-radius:8px; border:4px solid var(--paper); min-height:40px; }
   .mh-scroll-wrap::-webkit-scrollbar-thumb:hover{ background:var(--navy); }
-  .mh-scroll-hint{ position:absolute; left:0; right:16px; bottom:0; padding:8px 14px; text-align:center; font-size:11px; font-weight:600; color:#fff; background:linear-gradient(0deg, rgba(11,37,69,0.85), rgba(11,37,69,0)); border-radius:0 0 var(--radius) var(--radius); pointer-events:none; transition:opacity 0.2s; }
+  .mh-scroll-hint{ position:absolute; left:0; right:16px; bottom:0; padding:8px 14px; text-align:center; font-size:11px; font-weight:600; color:#fff; background:linear-gradient(0deg, rgba(53,25,63,0.85), rgba(53,25,63,0)); border-radius:0 0 var(--radius) var(--radius); pointer-events:none; transition:opacity 0.2s; }
   .mh-scroll-hint.hidden{ opacity:0; }
   table.editgrid{ width:100%; border-collapse:collapse; font-size:12.5px; }
   table.editgrid th{ text-align:left; padding:10px 14px; background:var(--paper); color:var(--slate); font-weight:600; font-size:11.5px; border-bottom:1px solid var(--grid-line); white-space:nowrap; position:sticky; top:0; }
-  table.editgrid td{ padding:0; border-bottom:1px solid #EEF2F7; border-right:1px solid #F3F6F4; }
+  table.editgrid td{ padding:0; border-bottom:1px solid #F7ECE4; border-right:1px solid #F9EEE6; }
   table.editgrid td[contenteditable="true"]{ padding:9px 14px; cursor:text; }
   /* 첫 번째 컬럼(성명/회사명/프리랜서명/프로젝트명 등 메인키)은 수평 스크롤을 해도
      항상 왼쪽에 고정되어 보이도록 고정(sticky) 처리합니다. */
@@ -266,36 +267,36 @@
   #grid-pre-list th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #grid-pre-list td:first-child{ position:static; }
   #grid-pre-list th:first-child{ left:auto; z-index:2; }
-  #grid-pre-list td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
-  #grid-pre-list th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-pre-list td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #F3DFD0; }
+  #grid-pre-list th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #F3DFD0; }
   #grid-progress td:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #grid-progress th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #grid-progress td:first-child{ position:static; }
   #grid-progress th:first-child{ left:auto; z-index:2; }
-  #grid-progress td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
-  #grid-progress th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-progress td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #F3DFD0; }
+  #grid-progress th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #F3DFD0; }
   #bizdash-pre-table td:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #bizdash-pre-table th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #bizdash-pre-table td:first-child{ position:static; }
   #bizdash-pre-table th:first-child{ left:auto; z-index:2; }
-  #bizdash-pre-table td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
-  #bizdash-pre-table th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #bizdash-pre-table td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #F3DFD0; }
+  #bizdash-pre-table th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #F3DFD0; }
   #bizdash-prog-table td:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #bizdash-prog-table th:nth-child(1){ width:140px; min-width:140px; max-width:140px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #bizdash-prog-table td:first-child{ position:static; }
   #bizdash-prog-table th:first-child{ left:auto; z-index:2; }
-  #bizdash-prog-table td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
-  #bizdash-prog-table th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #bizdash-prog-table td:nth-child(2){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-140px); position:sticky; left:140px; z-index:1; background:#fff; box-shadow:2px 0 0 #F3DFD0; }
+  #bizdash-prog-table th:nth-child(2){ width:150px; min-width:150px; max-width:150px; transform:translateX(-140px); position:sticky; left:140px; top:0; z-index:4; box-shadow:2px 0 0 #F3DFD0; }
   #grid-holds td:nth-child(1){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #grid-holds th:nth-child(1){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #grid-holds td:nth-child(2){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #grid-holds th:nth-child(2){ width:130px; min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; transform:translateX(150px); }
   #grid-holds td:first-child{ position:static; }
   #grid-holds th:first-child{ left:auto; z-index:2; }
-  #grid-holds td:nth-child(3){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-260px); position:sticky; left:260px; z-index:1; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
-  #grid-holds th:nth-child(3){ width:150px; min-width:150px; max-width:150px; transform:translateX(-260px); position:sticky; left:260px; top:0; z-index:4; box-shadow:2px 0 0 #E3EAE6; }
+  #grid-holds td:nth-child(3){ width:150px; min-width:150px; max-width:150px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-260px); position:sticky; left:260px; z-index:1; background:#fff; box-shadow:2px 0 0 #F3DFD0; }
+  #grid-holds th:nth-child(3){ width:150px; min-width:150px; max-width:150px; transform:translateX(-260px); position:sticky; left:260px; top:0; z-index:4; box-shadow:2px 0 0 #F3DFD0; }
   #grid-holds td.readonly-cell:nth-child(3){ background:var(--paper); }
-  #bizdash-activity-table td.act-sticky{ position:sticky; left:0; z-index:2; background:#fff; box-shadow:2px 0 0 #E3EAE6; }
+  #bizdash-activity-table td.act-sticky{ position:sticky; left:0; z-index:2; background:#fff; box-shadow:2px 0 0 #F3DFD0; }
   table.editgrid td.readonly-cell:first-child{ background:var(--paper); }
   #grid-customers th:nth-child(1), #grid-customers td:nth-child(1){ min-width:150px; }
   #grid-customers th:nth-child(3), #grid-customers td:nth-child(3){ min-width:130px; }
@@ -313,8 +314,8 @@
   #grid-customers th:nth-child(6), #grid-customers td:nth-child(6){ min-width:280px; }
   #grid-customers th:nth-child(7), #grid-customers td:nth-child(7){ min-width:110px; }
   #grid-customers th:nth-child(8), #grid-customers td:nth-child(8){ min-width:110px; }
-  table.editgrid td[contenteditable="true"]:focus{ outline:2px solid var(--navy-3); outline-offset:-2px; background:#F2FBF6; }
-  table.editgrid tr:hover td{ background:#FAFEFB; }
+  table.editgrid td[contenteditable="true"]:focus{ outline:2px solid var(--navy-3); outline-offset:-2px; background:#FFF8F1; }
+  table.editgrid tr:hover td{ background:#FFFBF7; }
   .urgent-badge{ display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; background:#FCE9E9; color:var(--danger); cursor:pointer; }
   .urgent-dot{ width:6px; height:6px; border-radius:50%; background:var(--danger); animation:pulse 1.4s infinite; }
   @keyframes pulse{ 0%{opacity:1;} 50%{opacity:.25;} 100%{opacity:1;} }
@@ -342,7 +343,7 @@
   .tl-dot{ width:30px; height:30px; border-radius:50%; background:#fff; border:2px solid var(--grid-line); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--slate); z-index:1; }
   .tl-step.done .tl-dot{ background:var(--navy); border-color:var(--navy); color:#fff; }
   .tl-step.done .tl-line{ background:var(--navy); }
-  .tl-step.current .tl-dot{ background:var(--amber); border-color:var(--amber); color:var(--navy); box-shadow:0 0 0 4px rgba(245,179,1,0.2); }
+  .tl-step.current .tl-dot{ background:var(--amber); border-color:var(--amber); color:var(--navy); box-shadow:0 0 0 4px rgba(255,178,56,0.28); }
   .tl-label{ font-size:11px; text-align:center; margin-top:8px; max-width:100px; color:var(--ink); line-height:1.3; }
   .tl-step.done .tl-label, .tl-step.current .tl-label{ font-weight:700; }
   .tl-date{ font-size:9.5px; color:var(--slate); margin-top:2px; }
@@ -360,10 +361,10 @@
   .filter-tab{ font-size:11.5px; padding:6px 12px; border-radius:999px; border:1px solid var(--grid-line); background:#fff; cursor:pointer; color:var(--slate); }
   .filter-tab.active{ background:var(--navy-3); color:#fff; border-color:var(--navy-3); }
   .biz-subtab{ font-size:13px; font-weight:600; padding:10px 20px; border-radius:9px; border:1px solid var(--grid-line); background:#fff; cursor:pointer; color:var(--slate); }
-  .biz-subtab.active{ background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(18,138,87,0.25); }
+  .biz-subtab.active{ background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(107,42,79,0.25); }
 
   /* ==================== modal ==================== */
-  .modal-overlay{ position:fixed; inset:0; background:rgba(11,37,69,0.45); display:none; align-items:center; justify-content:center; z-index:100; }
+  .modal-overlay{ position:fixed; inset:0; background:rgba(53,25,63,0.45); display:none; align-items:center; justify-content:center; z-index:100; }
   .modal-overlay.open{ display:flex; }
   .modal-box{ background:#fff; border-radius:12px; width:520px; max-width:92vw; max-height:80vh; overflow:auto; padding:0; }
   .modal-draghandle{ cursor:move; user-select:none; background:var(--paper); color:var(--slate); font-size:10.5px; text-align:center; padding:6px 0; border-radius:12px 12px 0 0; border-bottom:1px solid var(--grid-line); letter-spacing:1px; }
@@ -383,13 +384,13 @@
   .modal-sub{ font-size:11.5px; color:var(--slate); margin-bottom:14px; }
   .modal-box table{ width:100%; border-collapse:collapse; font-size:12px; margin-bottom:16px; }
   .modal-box th{ text-align:left; padding:6px 8px; background:var(--paper); font-size:10.5px; color:var(--slate); }
-  .modal-box td{ padding:6px 8px; border-bottom:1px solid #EEF2F7; }
+  .modal-box td{ padding:6px 8px; border-bottom:1px solid #F7ECE4; }
   .modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
 
   /* ==================== save popup toast ==================== */
-  .save-popup-overlay{ position:fixed; inset:0; background:rgba(11,37,69,0.28); display:none; align-items:center; justify-content:center; z-index:200; }
+  .save-popup-overlay{ position:fixed; inset:0; background:rgba(53,25,63,0.28); display:none; align-items:center; justify-content:center; z-index:200; }
   .save-popup-overlay.open{ display:flex; }
-  .save-popup-box{ background:#fff; border-radius:14px; padding:26px 34px; min-width:220px; max-width:360px; text-align:center; box-shadow:0 12px 32px rgba(11,37,69,0.22); animation: savePopupIn 0.18s ease-out; }
+  .save-popup-box{ background:#fff; border-radius:14px; padding:26px 34px; min-width:220px; max-width:360px; text-align:center; box-shadow:0 12px 32px rgba(53,25,63,0.22); animation: savePopupIn 0.18s ease-out; }
   @keyframes savePopupIn{ 0%{ transform:scale(0.9); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
   .save-popup-icon{ width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:22px; }
   .save-popup-icon.ok{ background:var(--success-bg); color:var(--success); }
@@ -406,12 +407,12 @@
 
   /* ==================== step-count stats bar ==================== */
   .stats-row{ display:flex; gap:14px; padding:20px 26px 6px; align-items:stretch; }
-  .stats-total{ background:var(--navy); color:#fff; border-radius:var(--radius); padding:16px 20px; min-width:150px; display:flex; flex-direction:column; justify-content:center; flex-shrink:0; }
+  .stats-total{ background:var(--sunrise-wide); color:#fff; border-radius:var(--radius); padding:16px 20px; min-width:150px; display:flex; flex-direction:column; justify-content:center; flex-shrink:0; }
   .stats-total .kpi-label{ color:rgba(255,255,255,0.6); }
   .stats-total .kpi-value{ color:#fff; font-size:28px; }
   .step-chip-row{ flex:1; display:flex; gap:8px; overflow-x:auto; padding:2px; }
   .step-chip{ flex-shrink:0; background:#fff; border:1px solid var(--grid-line); border-radius:9px; padding:8px 12px; cursor:pointer; min-width:88px; text-align:center; }
-  .step-chip.active{ border-color:var(--navy); background:#EAF6EF; }
+  .step-chip.active{ border-color:var(--navy); background:#FFEBDC; }
   .step-chip-count{ font-size:16px; font-weight:700; color:var(--navy); }
   .step-chip-label{ font-size:10px; color:var(--slate); margin-top:2px; line-height:1.3; }
 
@@ -425,7 +426,7 @@
     .sidebar{ position:fixed; top:0; left:0; height:100vh; height:100dvh; min-height:0; z-index:50; transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 30px rgba(0,0,0,0.3); overflow-y:auto; padding-bottom:40px; box-sizing:border-box; }
     .sidebar.mobile-open{ transform:translateX(0); }
     .main{ width:100%; }
-    .mobile-topbar{ display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--navy); position:sticky; top:0; z-index:20; }
+    .mobile-topbar{ display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--sunrise-wide); position:sticky; top:0; z-index:20; }
     .mobile-topbar button{ width:32px; height:32px; border-radius:8px; border:none; background:rgba(255,255,255,0.15); color:#fff; font-size:16px; cursor:pointer; flex-shrink:0; }
     .mobile-topbar-title{ color:#fff; font-size:14px; font-weight:700; }
     .mobile-scrim{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:40; }
@@ -447,7 +448,7 @@
 
   /* ---- 개인용 ---- */
   /* 가로보기/PC: 왼쪽 메뉴 접기·펼치기 */
-  #side-toggle{ display:none; position:fixed; top:10px; left:204px; width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,0,0,0.15); background:#fff; color:#128A57; font-size:15px; line-height:1; cursor:pointer; z-index:60; box-shadow:0 1px 5px rgba(0,0,0,0.2); padding:0; transition:left .2s; }
+  #side-toggle{ display:none; position:fixed; top:10px; left:204px; width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,0,0,0.15); background:#fff; color:#6B2A4F; font-size:15px; line-height:1; cursor:pointer; z-index:60; box-shadow:0 1px 5px rgba(0,0,0,0.2); padding:0; transition:left .2s; }
   body.side-collapsed #side-toggle{ left:8px; }
   body.side-collapsed .sidebar{ display:none !important; }
   body.side-collapsed .grid-toolbar, body.side-collapsed .screen-header{ padding-left:52px; }
@@ -476,7 +477,7 @@
 <body>
 
 <button id="side-toggle" onclick="toggleSidebar()" title="왼쪽 메뉴 접기/펼치기" aria-label="왼쪽 메뉴 접기/펼치기">«</button>
-<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.19</div>
+<div id="version-badge" title="업데이트 내용 보기" onclick="go('bizdash'); toggleUpdateCard(true)">v1.21</div>
 <div id="read-only-banner" style="display:none"></div>
 
 
@@ -494,17 +495,17 @@
       <input type="password" id="setup-pw" placeholder="••••••" autocomplete="new-password">
       <label>암호 확인</label>
       <input type="password" id="setup-pw2" placeholder="••••••" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSetup()">
-      <div id="setup-error" style="color:var(--danger);font-size:12px;margin-bottom:10px;display:none;"></div>
+      <div id="setup-error" style="color:#fff;background:rgba(140,18,40,0.8);border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:10px;display:none;"></div>
       <button class="btn-primary" onclick="doSetup()">시작하기</button>
-      <div style="margin-top:12px;font-size:11.5px;color:rgba(255,255,255,0.45);line-height:1.6;">이 암호는 이 기기에서만 사용되며 서버로 전송되지 않습니다.<br>암호를 잊으면 복구할 수 없으니 꼭 기억해 주세요.</div>
+      <div style="margin-top:12px;font-size:11.5px;color:rgba(255,255,255,0.92);line-height:1.6;">이 암호는 이 기기에서만 사용되며 서버로 전송되지 않습니다.<br>암호를 잊으면 복구할 수 없으니 꼭 기억해 주세요.</div>
     </div>
     <div class="welcome-form" id="lock-unlock" style="display:none;">
       <label>암호</label>
       <input type="password" id="lock-pw" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doUnlock()">
-      <div id="lock-error" style="color:var(--danger);font-size:12px;margin-bottom:10px;display:none;"></div>
+      <div id="lock-error" style="color:#fff;background:rgba(140,18,40,0.8);border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:10px;display:none;"></div>
       <button class="btn-primary" onclick="doUnlock()">열기</button>
       <button class="btn-ghost" id="lock-bio-btn" style="display:none;width:100%;margin-top:10px;" onclick="unlockWithBio()">🔐 지문·얼굴로 열기</button>
-      <div style="margin-top:16px;text-align:center;font-size:11.5px;"><a href="javascript:void(0)" onclick="forgotPasscode()" style="color:rgba(255,255,255,0.45);">암호를 잊으셨나요?</a></div>
+      <div style="margin-top:16px;text-align:center;font-size:11.5px;"><a href="javascript:void(0)" onclick="forgotPasscode()" style="color:rgba(255,255,255,0.92);">암호를 잊으셨나요?</a></div>
     </div>
   </div>
 </div>
@@ -528,7 +529,7 @@
   <div class="stats-row">
     <div class="stats-total" id="pre-total-card" onclick="resetPreFilter()" style="cursor:pointer;">
       <div class="kpi-label">전체 진행 건수</div>
-      <div class="kpi-value" id="pre-total-value">7<span class="unit" style="color:rgba(255,255,255,0.6)">건</span></div>
+      <div class="kpi-value" id="pre-total-value">7<span class="unit" style="color:rgba(255,255,255,0.92)">건</span></div>
     </div>
     <div class="step-chip-row" id="pre-step-chips"></div>
   </div>
@@ -848,7 +849,7 @@
   </div>
   <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 26px 14px;">
     <div class="filter-tabs" id="spc-kind-tabs" style="gap:8px;padding:0;"></div>
-    <input id="spc-search" type="search" placeholder="회사명·대표자·소재지 검색" oninput="renderSpcEpc()" style="flex:1;min-width:150px;max-width:280px;padding:8px 12px;border:1px solid #D5DDD8;border-radius:7px;font-size:13px;font-family:inherit;">
+    <input id="spc-search" type="search" placeholder="회사명·대표자·소재지 검색" oninput="renderSpcEpc()" style="flex:1;min-width:150px;max-width:280px;padding:8px 12px;border:1px solid #EBD3C2;border-radius:7px;font-size:13px;font-family:inherit;">
     <button class="btn-mini" style="background:var(--navy-3);font-size:11px;padding:6px 12px;" onclick="openAuditLogFor('spc_epc')">📋 변경이력</button>
   </div>
   <div class="grid-content">
@@ -1077,10 +1078,10 @@
     <select class="cell-select doc-filter" data-attr="classification" style="border:1px solid var(--grid-line);border-radius:999px;padding:6px 12px;width:auto;">
       <option value="">문서분류: 전체</option>
     </select>
-    <select class="cell-select doc-filter-pre" style="border:1px solid var(--grid-line);border-radius:999px;padding:6px 12px;width:auto;background:#EAF6EF;">
+    <select class="cell-select doc-filter-pre" style="border:1px solid var(--grid-line);border-radius:999px;padding:6px 12px;width:auto;background:#FFEBDC;">
       <option value="">사전프로젝트: 전체</option>
     </select>
-    <select class="cell-select doc-filter-prog" style="border:1px solid var(--grid-line);border-radius:999px;padding:6px 12px;width:auto;background:#EAF6EF;">
+    <select class="cell-select doc-filter-prog" style="border:1px solid var(--grid-line);border-radius:999px;padding:6px 12px;width:auto;background:#FFEBDC;">
       <option value="">진행프로젝트: 전체</option>
     </select>
     <select class="cell-select doc-filter" data-attr="author" style="border:1px solid var(--grid-line);border-radius:999px;padding:6px 12px;width:auto;">
@@ -1356,7 +1357,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
   // (회사 로고 제거)
   let CURRENT_USER_NAME = '나';
   // ---- Supabase 연결 (2단계: 사용자 로그인은 실제 DB 조회, 나머지 화면은 추후 순차 연결) ----
-  const CURRENT_VERSION = 'v1.19'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
+  const CURRENT_VERSION = 'v1.21'; // 새 버전 배포 시 이 값도 함께 올려주세요 (하단 버전 표시와 새버전 알림에 사용)
   async function checkAppVersion(){
     if(!sb) return;
     try {
@@ -3455,7 +3456,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     // 아직 완료 안 됨 — 현재(첫 미완료) 공정 기준으로 판단
     const curIdx = computeCurrentIndex(data);
     const curStep = data[curIdx];
-    if(!curStep) return `<span class="badge" style="background:#EEF2F7;color:var(--slate);">예정</span>`;
+    if(!curStep) return `<span class="badge" style="background:#F7ECE4;color:var(--slate);">예정</span>`;
 
     // 지연중: 계획종료일 < 오늘, 실적종료일 미입력 (미진행보다 우선)
     if(curStep.planEnd && curStep.planEnd < today && !curStep.actualEnd){
@@ -3470,10 +3471,10 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
       return `<span class="badge ok">진행중</span>`;
     }
     // 예정: 계획시작일 > 오늘
-    return `<span class="badge" style="background:#EEF2F7;color:var(--slate);">예정</span>`;
+    return `<span class="badge" style="background:#F7ECE4;color:var(--slate);">예정</span>`;
   }
 
-  const STAGE_COLORS = { '예정':'background:#EEF2F7;color:var(--slate);', '진행중':'background:#FFF3DE;color:var(--amber-dark);', '완료':'background:var(--success-bg);color:var(--success);', '보류취소':'background:#FCE9E9;color:var(--danger);' };
+  const STAGE_COLORS = { '예정':'background:#F7ECE4;color:var(--slate);', '진행중':'background:#FFF3DE;color:var(--amber-dark);', '완료':'background:var(--success-bg);color:var(--success);', '보류취소':'background:#FCE9E9;color:var(--danger);' };
   function setStageBadge(rowEl, stage){
     rowEl.querySelector('.pd-stage-value').value = stage;
     rowEl.querySelector('.pd-stage').innerHTML = `<span class="pd-stage-badge" style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:600;${STAGE_COLORS[stage]||''}">${stage}</span>`;
@@ -3800,14 +3801,18 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     const rows = files.length ? files.map(f=>{
       const url = attachmentPublicUrl(f.storage_path);
       return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px solid var(--grid-line);font-size:12.5px;">
-        <a href="#" onclick="openLocalAttachment(event, ${attrJson(f.storage_path)})" style="color:var(--navy-3);text-decoration:underline;">📄 ${f.file_name}</a>
-        <button class="btn-mini" style="background:var(--danger);font-size:10px;padding:4px 8px;" onclick="deleteAttachmentFile('${f.id}', ${attrJson(f.storage_path)}, ${attrJson(context)}, ${attrJson(rowKey)})">삭제</button>
+        <a href="#" onclick="openLocalAttachment(event, ${attrJson(f.storage_path)})" style="color:var(--navy-3);text-decoration:underline;min-width:0;overflow-wrap:anywhere;">📄 ${f.file_name}</a>
+        <span style="display:flex;gap:6px;flex-shrink:0;margin-left:10px;">
+          <button class="btn-mini" style="font-size:11px;padding:5px 10px;" onclick="saveAttachmentAs(${attrJson(f.storage_path)}, ${attrJson(f.file_name)})">⬇ 저장</button>
+          <button class="btn-mini" style="background:var(--danger);font-size:11px;padding:5px 10px;" onclick="deleteAttachmentFile('${f.id}', ${attrJson(f.storage_path)}, ${attrJson(context)}, ${attrJson(rowKey)})">삭제</button>
+        </span>
       </div>`;
     }).join('') : '<div style="color:var(--slate);font-size:12px;padding:8px 0;">첨부된 파일이 없습니다.</div>';
     document.getElementById('modal-content').innerHTML = `
       <div class="modal-title">첨부 파일</div>
-      <div class="modal-sub">파일은 Supabase Storage에 실제로 업로드/저장됩니다.</div>
+      <div class="modal-sub">파일 이름을 누르면 열어 보고, <b>⬇ 저장</b>을 누르면 저장할 폴더를 고를 수 있습니다. 첨부 파일은 이 기기에만 보관됩니다.</div>
       <div id="attach-file-list" style="margin-bottom:12px;">${rows}</div>
+      ${files.length > 1 && window.showDirectoryPicker ? `<button class="btn-mini" style="width:100%;margin-bottom:8px;" onclick="saveAllAttachments(${attrJson(files.map(f=>({ path:f.storage_path, name:f.file_name })))})">⬇ 폴더 골라서 모두 저장 (${files.length}개)</button>` : ''}
       <input type="file" id="attach-file-input" multiple style="display:none" onchange="handleAttachFileUpload(this, ${attrJson(context)}, ${attrJson(rowKey)})">
       <button class="btn-mini" style="background:var(--navy-3);width:100%;" onclick="document.getElementById('attach-file-input').click()">+ 파일 선택하여 업로드</button>
       <div id="attach-upload-status" style="font-size:11px;color:var(--slate);margin-top:6px;"></div>
@@ -3906,7 +3911,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
       <div class="modal-title">모바일 화면 미리보기</div>
       <div class="modal-sub">실제 휴대폰 폭(390px)으로 렌더링됩니다. 안의 화면에서 ☰ 메뉴를 눌러 각 메뉴의 모바일 화면을 직접 확인해 보세요.</div>
       <div style="display:flex;justify-content:center;padding:8px 0;">
-        <div style="width:min(390px, 80vw);height:min(760px, 70vh);border:10px solid var(--navy);border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(10,51,36,0.3);flex-shrink:0;">
+        <div style="width:min(390px, 80vw);height:min(760px, 70vh);border:10px solid var(--navy);border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(53,25,63,0.3);flex-shrink:0;">
           <iframe src="${location.href}" style="width:100%;height:100%;border:none;"></iframe>
         </div>
       </div>
@@ -4175,7 +4180,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
       const list = byDate[d];
       const dw = DOW[new Date(d+'T00:00:00').getDay()] || '';
       const head = document.createElement('tr');
-      head.innerHTML = `<td class="act-sticky" style="background:#E3F4EC;color:#0d6b43;font-weight:700;padding:9px 14px;text-align:left;white-space:nowrap;">📅 ${d}${dw?` (${dw})`:''} <span style="font-weight:500;color:var(--slate);margin-left:6px;">${list.length}건</span></td><td colspan="5" style="background:#E3F4EC;"></td>`;
+      head.innerHTML = `<td class="act-sticky" style="background:#FFE6D1;color:#8A3A12;font-weight:700;padding:9px 14px;text-align:left;white-space:nowrap;">📅 ${d}${dw?` (${dw})`:''} <span style="font-weight:500;color:var(--slate);margin-left:6px;">${list.length}건</span></td><td colspan="5" style="background:#FFE6D1;"></td>`;
       table.appendChild(head);
       list.forEach(e=>{
         const tr = document.createElement('tr');
@@ -4267,7 +4272,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     const dateStyle = 'border:1px solid var(--grid-line);border-radius:6px;font-family:inherit;font-size:11.5px;width:100%;padding:6px 5px;';
     const finalIdx = data.length - 1;
     const stageBadge = (stage) => {
-      const colors = { '예정':'background:#EEF2F7;color:var(--slate);', '진행중':'background:#FFF3DE;color:var(--amber-dark);', '완료':'background:var(--success-bg);color:var(--success);', '보류취소':'background:#FCE9E9;color:var(--danger);' };
+      const colors = { '예정':'background:#F7ECE4;color:var(--slate);', '진행중':'background:#FFF3DE;color:var(--amber-dark);', '완료':'background:var(--success-bg);color:var(--success);', '보류취소':'background:#FCE9E9;color:var(--danger);' };
       return `<span class="pd-stage-badge" style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:600;${colors[stage]||''}">${stage}</span>`;
     };
     const rowsHtml = data.map((r,i)=>`<tr${i===finalIdx ? ' data-final="1"' : ''}>
@@ -5027,7 +5032,7 @@ const sb = { from:t=>LocalDB.from(t), storage:LocalDB.storage };
     });
     const attachBtn = row.children[7] ? row.children[7].querySelector('button') : null;
     if(attachBtn) attachBtn.disabled = locked;
-    row.style.background = locked ? '#FAFBF9' : '';
+    row.style.background = locked ? '#FCF8F5' : '';
   }
   function handleHoldConfirm(sel){
     const prev = sel.dataset.prev || '대기';
@@ -5573,6 +5578,70 @@ function renderSettings(){
   document.getElementById('set-bio-btn').textContent = bio ? '끄기' : '설정';
   document.getElementById('set-autolock').value = String(getAutoLockMin());
 }
+// ---- 첨부파일 내려받기: 저장할 폴더를 직접 고르기 ----
+async function getAttachmentBlob(path){
+  const url = await sb.storage.from(ATTACH_BUCKET).getBlobUrl(path);
+  return url ? (await fetch(url)).blob() : null;
+}
+function safeFileName(name){
+  return String(name || '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^[.\s]+|[.\s]+$/g, '') || '첨부파일';
+}
+async function writeToHandle(handle, blob){
+  const w = await handle.createWritable();
+  try { await w.write(blob); await w.close(); } catch(e){ try { await w.abort(); } catch(_){} throw e; }
+}
+async function saveAttachmentAs(path, name){
+  const fname = safeFileName(name);
+  try {
+    const blob = await getAttachmentBlob(path);
+    if(!blob){ alert('첨부파일을 찾을 수 없습니다.'); return; }
+    if(window.showSaveFilePicker){
+      let handle = null;
+      try { handle = await window.showSaveFilePicker({ suggestedName: fname, id: 'attach-save' }); }
+      catch(e){ if(e && e.name === 'AbortError') return; console.warn('저장 창을 열 수 없어 기본 방식으로 저장', e); }
+      if(handle){ await writeToHandle(handle, blob); showSavePopup('첨부파일을 저장했습니다'); return; }
+    }
+    // 저장 창이 없는 폰: 공유 화면에서 "파일에 저장" 등으로 폴더를 고릅니다
+    if(isPhoneView() && navigator.canShare){
+      const file = new File([blob], fname, { type: blob.type || 'application/octet-stream' });
+      if(navigator.canShare({ files:[file] })){
+        try { await navigator.share({ files:[file] }); return; }
+        catch(e){ if(e && e.name === 'AbortError') return; }
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 10000);
+    showSavePopup('다운로드 폴더에 저장합니다');
+  } catch(e){ console.warn('첨부파일 저장 실패', e); alert('첨부파일을 저장하지 못했습니다.\n다른 폴더를 골라 다시 시도해 주세요.'); }
+}
+// 같은 이름의 파일이 폴더에 있으면 덮어쓰지 않고 "이름 (1)"로 저장
+async function freeNameHandle(dir, name){
+  const m = /^(.*?)(\.[^.]+)?$/.exec(name);
+  for(let i = 0; ; i++){
+    const n = i ? `${m[1]} (${i})${m[2] || ''}` : name;
+    try { await dir.getFileHandle(n); }
+    catch(e){
+      if(e && e.name === 'NotFoundError') return dir.getFileHandle(n, { create:true });
+      if(!e || e.name !== 'TypeMismatchError') throw e;
+    }
+  }
+}
+async function saveAllAttachments(list){
+  let dir;
+  try { dir = await window.showDirectoryPicker({ mode:'readwrite', id:'attach-save' }); }
+  catch(e){ if(e && e.name === 'AbortError') return; alert('폴더를 열 수 없습니다.\n파일마다 있는 저장 버튼을 이용해 주세요.'); return; }
+  const failed = [];
+  for(const f of list){
+    try {
+      const blob = await getAttachmentBlob(f.path);
+      if(!blob) throw new Error('파일 없음');
+      await writeToHandle(await freeNameHandle(dir, safeFileName(f.name)), blob);
+    } catch(e){ console.warn('첨부파일 저장 실패', f.name, e); failed.push(f.name); }
+  }
+  if(failed.length) alert(`${list.length}개 중 ${failed.length}개를 저장하지 못했습니다.\n${failed.join('\n')}`);
+  else showSavePopup(`첨부파일 ${list.length}개를 저장했습니다`);
+}
 async function openLocalAttachment(ev, path){
   ev.preventDefault();
   const url = await sb.storage.from(ATTACH_BUCKET).getBlobUrl(path);
@@ -5680,7 +5749,7 @@ initLock();
     editingId = id || null;
     const r = id ? LocalDB.rows('spc_epc').find(x=>x.id===id) : {kind:'EPC'};
     if(id && !r) return;
-    const inp = 'width:100%;padding:10px 12px;border:1px solid #D5DDD8;border-radius:7px;font-size:14px;font-family:inherit;box-sizing:border-box;';
+    const inp = 'width:100%;padding:10px 12px;border:1px solid #EBD3C2;border-radius:7px;font-size:14px;font-family:inherit;box-sizing:border-box;';
     const lab = 'display:block;font-size:12px;color:var(--slate);margin:12px 0 4px;';
     document.getElementById('modal-content').innerHTML = `
       <div class="modal-title">${id?'SPC · EPC 수정':'SPC · EPC 추가'}</div>
@@ -5733,6 +5802,8 @@ initLock();
 <script>
 // ===== 버전 · 업데이트 내용 =====
 const APP_CHANGELOG = [
+  { v:'v1.21', date:'2026-12-26', items:['첨부파일을 내려받을 때 저장할 폴더와 파일명을 직접 선택 (⬇ 저장 버튼)', '첨부파일이 여러 개면 폴더를 한 번만 골라 모두 저장 (PC·지원 브라우저)'] },
+  { v:'v1.20', date:'2026-12-26', items:['앱 전체 색상을 일출 느낌(자주·주황·금빛)으로 변경하고 아이콘 바탕색도 맞춤'] },
   { v:'v1.19', date:'2026-12-04', items:['폰 뒤로가기(<) 버튼을 누르면 홈(사업현황 대시보드)으로 복귀 — 열린 창이 있으면 먼저 닫고, 홈에서는 한 번 더 눌러야 종료'] },
   { v:'v1.18', date:'2026-12-04', items:['프로젝트 리스트에서 고객사명을 맨 왼쪽, 프로젝트번호를 그 다음에 표시'] },
   { v:'v1.17', date:'2026-12-04', items:['사전·진행·취소보류 프로젝트 리스트와 대시보드 현황 리스트도 옆으로 스크롤할 때 고객사명 열만 고정'] },
@@ -5764,7 +5835,7 @@ function renderUpdateCard(){
   c.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
       <b>🆕 업데이트 내용 (현재 ${CURRENT_VERSION})</b>
       <span style="white-space:nowrap;"><button class="btn-mini" style="background:var(--navy-3);" onclick="checkForUpdate()">새 버전 확인</button>
-      <button class="btn-mini" style="background:#9a8a55;" onclick="toggleUpdateCard(false)">닫기</button></span></div>
+      <button class="btn-mini" style="background:#A0705A;" onclick="toggleUpdateCard(false)">닫기</button></span></div>
     ${changelogHtml(!_updAll)}
     <div id="set-update-msg" style="font-size:11.5px;color:#7a6a30;"></div>
     <a href="#" onclick="_updAll=!_updAll;renderUpdateCard();return false;" style="font-size:12px;color:#7a5a00;">${_updAll?'최신 내역만 보기':'지난 내역 보기'}</a>`;
@@ -5827,7 +5898,7 @@ function openHoldRequestForm(){
   const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   window._holdCands = [...pre, ...prog];
   if(!window._holdCands.length){ alert('등록된 프로젝트가 없습니다. 먼저 고객 관리에서 프로젝트를 만드세요.'); return; }
-  const inp = 'width:100%;padding:10px 12px;border:1px solid #D5DDD8;border-radius:7px;font-size:14px;font-family:inherit;box-sizing:border-box;';
+  const inp = 'width:100%;padding:10px 12px;border:1px solid #EBD3C2;border-radius:7px;font-size:14px;font-family:inherit;box-sizing:border-box;';
   const lab = 'display:block;font-size:12px;color:var(--slate);margin:12px 0 4px;';
   const today = new Date().toISOString().slice(0,10);
   document.getElementById('modal-content').innerHTML = `
@@ -5870,7 +5941,7 @@ async function saveHoldRequest(){
     if(root) return;
     root = document.createElement('div');
     root.id = 'ui-dialog';
-    root.style.cssText = 'position:fixed;inset:0;background:rgba(11,37,69,0.5);display:none;align-items:center;justify-content:center;z-index:500;padding:16px;box-sizing:border-box;';
+    root.style.cssText = 'position:fixed;inset:0;background:rgba(53,25,63,0.5);display:none;align-items:center;justify-content:center;z-index:500;padding:16px;box-sizing:border-box;';
     root.innerHTML = '<div id="ui-dialog-box" style="background:#fff;border-radius:16px;padding:26px 24px 20px;width:100%;max-width:360px;box-shadow:0 12px 40px rgba(0,0,0,0.3);text-align:center;"></div>';
     document.body.appendChild(root);
     document.addEventListener('keydown', e=>{
@@ -5886,7 +5957,7 @@ async function saveHoldRequest(){
     const danger = !!o.danger;
     const box = document.getElementById('ui-dialog-box');
     box.innerHTML = `
-      <div style="width:54px;height:54px;border-radius:50%;background:${danger?'#FCE9E9':'#E3F4EC'};color:${danger?'#c0392b':'#128A57'};font-size:26px;line-height:54px;margin:0 auto 12px;">${o.icon||'ℹ'}</div>
+      <div style="width:54px;height:54px;border-radius:50%;background:${danger?'#FCE9E9':'#FFE6D1'};color:${danger?'#c0392b':'#6B2A4F'};font-size:26px;line-height:54px;margin:0 auto 12px;">${o.icon||'ℹ'}</div>
       <div style="font-size:16px;font-weight:700;margin-bottom:8px;word-break:keep-all;">${esc(o.title||'')}</div>
       ${o.body?`<div style="font-size:13px;line-height:1.65;color:var(--slate);word-break:keep-all;">${o.body}</div>`:''}
       <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;">
@@ -5937,7 +6008,7 @@ async function saveHoldRequest(){
   function toast(msg){
     let t = document.getElementById('back-toast');
     if(!t){ t = document.createElement('div'); t.id = 'back-toast';
-      t.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(20,30,26,0.9);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;z-index:600;max-width:86vw;text-align:center;';
+      t.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(53,25,63,0.9);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;z-index:600;max-width:86vw;text-align:center;';
       document.body.appendChild(t); }
     t.textContent = msg; t.style.display = 'block';
     clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.display = 'none'; }, 2000);
